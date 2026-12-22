@@ -109,7 +109,7 @@ rm -f /data/local/tmp/appli.apk
 
 ## Étape 3 bis : la touche Accueil (Mi TV Stick seulement)
 
-> **Seulement pour la Xiaomi Mi TV Stick `MiTV-AESP0`.** Sur une autre TV, passe à l'étape 4. Cette étape vient d'être ajoutée et n'est pas encore confirmée sur une vraie clé.
+> **Seulement pour la Xiaomi Mi TV Stick `MiTV-AESP0`.** Sur une autre TV, passe à l'étape 4. Essayée sur une vraie clé (version 2055 du système).
 
 Sur cette clé, l'ancien accueil reste prioritaire, même après l'étape 3. Ce bloc le désactive (rien n'est supprimé). Il faut la version 74 de TV Accueil ou une plus récente : si TV Accueil était déjà installé, fais d'abord « Mettre à jour ».
 
@@ -182,6 +182,8 @@ Sur la TV : flèche du haut → Paramètres → Réglages de l'accueil → **Met
   - [Nuvio](https://github.com/NuvioMedia/NuvioTV/releases/latest) (prends `armeabi-v7a`, ou `universal` si ça refuse)
 - **`INSTALL_FAILED_OLDER_SDK`** : la version d'Android de la TV est trop ancienne.
 - **La TV ne se connecte pas** : vérifie que le téléphone est sur le même Wi-Fi, que le débogage est activé et que l'adresse IP est la bonne.
+- **« Barre de volume : pas activée »** dans les Réglages de l'accueil : ne cherche pas `tvac`. Recolle le bloc de l'étape 3 (sur la Mi TV Stick, celui de l'étape 3 bis). Sur la Mi TV Stick, la touche Accueil en dépend aussi.
+- **« Plus assez de place sur la TV »** en ajoutant un fond : il doit rester 300 Mo libres pour une photo, 500 Mo pour une vidéo. Mets d'abord TV Accueil à jour, puis colle `pm trim-caches 999G; sleep 5; df -h /data` : ça vide les fichiers temporaires des applis, sans rien désinstaller, et affiche la place libre sous `Avail`.
 - **La touche Accueil ouvre encore l'ancien écran** : sur la Mi TV Stick, fais l'étape 3 bis. Ailleurs, certaines marques la bloquent. TV Accueil reste dans la liste des applis.
 
 ## Tout enlever
