@@ -2,15 +2,59 @@
 
 Un écran d'accueil calme et sombre pour les TV Android (Android 9 ou plus récent). Il s'installe depuis un iPhone ou un téléphone Android, sans ordinateur.
 
-**Besoin d'aide ?** Donne le lien de cette page à Claude (ou à un autre assistant) et dis-lui : « Aide-moi à installer ça sur ma TV, une étape à la fois. »
+**Besoin d'aide ?** Donne le lien de cette page à Claude (ou à un autre assistant) et dis-lui : « Aide-moi à installer ça sur ma TV. Pose-moi d'abord tes questions, puis une étape à la fois. »
 
-> Pour l'assistant : guide la personne une étape à la fois, en français simple, et attends sa réponse avant de passer à la suite. Donne les commandes telles quelles. Commence par lui demander le modèle de sa TV et son téléphone. Si quelque chose bloque, demande-lui le texte affiché.
+## Pour Claude (ou un autre assistant)
+
+Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français simple.
+
+**Avant l'étape 1, pose-lui ces questions, une à la fois, et attends chaque réponse :**
+
+1. Quelle est la marque et le modèle de ta TV ou de ta clé TV ? (Paramètres → À propos. Une photo de l'écran suffit.)
+2. Quelle version d'Android est écrite au même endroit ?
+3. À quoi ressemble l'écran d'accueil actuel : Android TV, Google TV (onglets et grandes suggestions) ou Fire TV ?
+4. Tu as un iPhone ou un téléphone Android ? Est-il sur le même Wi-Fi que la TV ?
+5. As-tu déjà une appli pour envoyer des commandes à la TV, comme atvTools ?
+6. Veux-tu aussi Nuvio ?
+7. Veux-tu enlever les suggestions et les applis inutiles de la TV (étape 5) ? Montre-lui d'abord la liste de ce qui est coupé et demande si elle se sert de Google Play Films ou de Play Jeux.
+
+**Ensuite :**
+
+- Lis « Ce qui change selon la TV » et dis-lui ce qui change pour la sienne. Si la TV ne peut pas marcher (Android 8 ou moins, Samsung, LG, Apple TV), dis-le tout de suite et arrête-toi là. Pour une Fire TV, explique la limite et demande si elle veut continuer.
+- Donne une seule étape à la fois et attends sa réponse avant la suivante.
+- Donne les commandes telles quelles. Change seulement ce que ses réponses demandent : enlever Nuvio, ou retirer de la liste du ménage une appli qu'elle veut garder.
+- N'ajoute aucune autre appli à couper : certaines empêchent la TV de démarrer.
+- Après chaque commande, demande-lui le texte affiché et vérifie-le avant de continuer.
+- Si quelque chose bloque, regarde « Si ça bloque ». Si la réponse n'y est pas, dis que tu n'es pas sûr au lieu d'inventer.
 
 ## Avant de commencer
 
 - Une TV ou une clé TV sous **Android TV / Google TV**, version 9 ou plus. (Samsung, LG et Apple TV : ça ne marche pas.)
 - Un téléphone sur **le même Wi-Fi** que la TV.
 - Une appli qui envoie des commandes à la TV (« ADB »). Sur iPhone : [atvTools](https://apps.apple.com/us/app/atvtools/id1661419573), qui sait aussi installer des applis, ou AirHQ, qui envoie seulement des commandes.
+
+## Ce qui change selon la TV
+
+Le modèle et la version d'Android sont dans Paramètres → **À propos**.
+
+### Selon la version d'Android
+
+| Version | Ce qui change |
+|---|---|
+| Android 8 ou moins | TV Accueil ne s'installe pas. |
+| Android 9 et 10 | Tout est prévu pour, mais c'est peu essayé. La TV n'a pas toujours `curl` : si la commande de l'étape 3 le dit, installe les APK depuis le téléphone (voir « Si ça bloque »). |
+| Android 11 | La version la plus essayée. |
+| Android 12 et plus | La liste des casques Bluetooth demande une autorisation de plus : la commande de l'étape 3 la donne déjà. |
+
+### Selon la marque
+
+| TV | Ce qui change |
+|---|---|
+| **Hisense HiSmart 2K ATV4** (Android 11) | La TV la plus essayée. Le ménage (étape 5) coupe en plus le mode démo magasin et les applis « partenaires ». Fonds vidéo : 1080p au maximum, une vidéo 4K donne un écran noir. |
+| **Xiaomi Mi TV Stick** (MiTV-AESP0, Android 9) | Pas de `curl`. Pas d'entrées HDMI, donc le bouton Sources est vide. Le ménage coupe en plus les statistiques et les chaînes Xiaomi. Ne coupe jamais l'ancien accueil : sur certaines, la touche Accueil ne marche plus sans lui. |
+| **Google TV** (l'accueil a des onglets et de grandes suggestions) | La touche Accueil peut continuer à ouvrir l'accueil Google, même après l'étape 3. TV Accueil reste alors dans la liste des applis. N'essaie pas de forcer en coupant l'accueil Google ou l'assistant de configuration : la TV peut redémarrer en boucle ou perdre le Wi-Fi. |
+| **Autres Android TV** (TCL, Sony, Philips…) | Pas essayées. Le ménage coupe seulement ce qui est commun à toutes, pas les applis de la marque. |
+| **Amazon Fire TV** | Pas conseillé : Amazon garde la touche Accueil pour son propre écran. |
 
 ## Étape 1 : préparer la TV
 
@@ -56,7 +100,41 @@ rm -f /data/local/tmp/appli.apk
 1. Appuie sur la touche **Accueil** : TV Accueil doit s'ouvrir.
 2. Ouvre **Weather** une fois et choisis ta ville, pour voir la météo.
 3. Ton prénom, ta photo et tes fonds d'écran se règlent depuis le téléphone : flèche du haut → Paramètres → Réglages de l'accueil → **Régler depuis un téléphone**. La TV affiche une adresse à ouvrir dans Safari et un code.
-4. Par sécurité, coupe le **débogage** dans les Options pour les développeurs quand tout marche.
+
+## Étape 5 : enlever les trucs inutiles (si tu veux)
+
+Ce bloc coupe des applis cachées de la TV. Rien n'est supprimé, tout peut être remis. Colle-le **en une seule fois** :
+
+```sh
+F=/data/local/tmp/tv-accueil-menage.txt; P="com.google.android.tvrecommendations com.google.android.leanbacklauncher.recommendations com.google.android.leanbacklauncher.partnercustomizer com.google.android.feedback com.google.android.tv.bugreportsender com.android.tv.feedbackconsent com.google.android.partnersetup com.google.android.videos com.google.android.play.games com.android.printspooler com.google.android.syncadapters.calendar tv.anoki.acr.controller tv.alphonso.alphonso_eula com.miui.tv.analytics com.mitv.tvhome.atv com.mitv.tvhome.michannel com.xm.webcontent"; E=$(pm list packages -e --user 0 </dev/null); case "$(getprop ro.product.model)" in *"2K ATV4"*) P="$P fusion.android.tv.demo com.mstar.android.tv.disclaimercustomization com.cvte.startpartnertv com.cvte.startpartnertvvod" ;; esac; P="$P $(echo "$E" | sed s/^package:// | grep ^android.autoinstalls.config)"; if touch $F; then for p in $P; do if echo "$E" | grep -qxF "package:$p"; then if pm disable-user --user 0 $p </dev/null 2>&1 | grep -q "new state: disabled"; then echo $p >> $F; echo "COUPE : $p"; else echo "REFUSE : $p"; fi; fi; done; fi; echo "TERMINE"
+```
+
+Chaque appli affiche `COUPE`, ou `REFUSE` si la TV ne veut pas (ce n'est pas grave). Ce qui n'existe pas sur ta TV est ignoré. Attends `TERMINE`, puis 20 secondes avant d'éteindre la TV.
+
+| Ce qui est coupé | TV |
+|---|---|
+| Suggestions et contenus sponsorisés de l'accueil Google | Toutes |
+| Envoi de rapports à Google, suivi des partenaires | Toutes |
+| Installation automatique d'applis partenaires | Toutes |
+| Google Play Films (appelé « Google TV » sur certaines) et Play Jeux | Toutes |
+| Impression, synchronisation de l'agenda | Toutes |
+| Reconnaissance de ce que tu regardes (Anoki, Alphonso) | Celles qui l'ont |
+| Mode démo magasin et applis « partenaires » | Hisense 2K ATV4 |
+| Statistiques et chaînes Xiaomi | Xiaomi |
+
+Pas touché : YouTube, Netflix et tes autres applis, le Play Store, Chromecast, l'assistant Google, le clavier, les entrées HDMI, les mises à jour de la TV. L'ancien accueil Google reste aussi, avec sa grande pub, mais tu ne le vois plus tant que la touche Accueil ouvre TV Accueil. Les pubs **dans** YouTube et les autres applis restent.
+
+### Tout remettre
+
+```sh
+F=/data/local/tmp/tv-accueil-menage.txt; R=""; if [ -s $F ]; then for p in $(cat $F); do if pm enable --user 0 $p </dev/null 2>&1 | grep -q "new state: enabled"; then echo "REMIS : $p"; else echo "REFUSE : $p"; R="$R $p"; fi; done; if [ -n "$R" ]; then echo $R > $F; else rm -f $F; fi; else echo "RIEN A REMETTRE"; fi; echo "TERMINE"
+```
+
+Ce bloc remet seulement ce que le ménage a coupé.
+
+## Étape 6 : couper le débogage
+
+Par sécurité, quand tout marche, coupe le **débogage** dans les Options pour les développeurs.
 
 ## Mettre à jour
 
@@ -76,6 +154,8 @@ Sur la TV : flèche du haut → Paramètres → Réglages de l'accueil → **Met
 
 ## Tout enlever
 
+Si tu as fait l'étape 5, colle d'abord le bloc de « Tout remettre ».
+
 Ce bloc supprime TV Accueil (avec ses profils et ses fonds), Weather, Headphones et Remote Access, et enlève les réglages. Le délai de l'écran de veille se remet dans les paramètres de la TV. Nuvio se désinstalle comme une appli normale.
 
 ```sh
@@ -84,4 +164,4 @@ S=$(settings get secure enabled_accessibility_services | sed -e 's#:*io.github.c
 
 ## Crédits
 
-Weather (par Sumyabazar1, modifiée pour donner la météo à TV Accueil), Headphones et Remote Access (par maxhayim) viennent du projet [cleanyourtv](https://github.com/Gathin23/cleanyourtv), licence MIT, © 2026 Gathin. Nuvio est un projet à part, téléchargé depuis sa page officielle.
+Weather (par Sumyabazar1, modifiée pour donner la météo à TV Accueil), Headphones et Remote Access (par maxhayim) viennent du projet [cleanyourtv](https://github.com/Gathin23/cleanyourtv), licence MIT, © 2026 Gathin. La liste du ménage vient de ses fiches par modèle de TV. Nuvio est un projet à part, téléchargé depuis sa page officielle.
