@@ -21,6 +21,7 @@ Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français s
 **Ensuite :**
 
 - Lis « Ce qui change selon la TV » et dis-lui ce qui change pour la sienne. Si la TV ne peut pas marcher (Android 8 ou moins, Samsung, LG, Apple TV), dis-le tout de suite et arrête-toi là. Pour une Fire TV, explique la limite et demande si elle veut continuer.
+- Regarde « Quelles étapes faire » et ne donne que celles de sa TV. L'étape 3 bis est seulement pour la Mi TV Stick : ne la propose jamais pour une autre TV.
 - Donne une seule étape à la fois et attends sa réponse avant la suivante.
 - Donne les commandes telles quelles. Change seulement ce que ses réponses demandent : enlever Nuvio, ou retirer de la liste du ménage une appli qu'elle veut garder.
 - N'ajoute aucune autre appli à couper : certaines empêchent la TV de démarrer.
@@ -32,6 +33,17 @@ Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français s
 - Une TV ou une clé TV sous **Android TV / Google TV**, version 9 ou plus. (Samsung, LG et Apple TV : ça ne marche pas.)
 - Un téléphone sur **le même Wi-Fi** que la TV.
 - Une appli qui envoie des commandes à la TV (« ADB »). Sur iPhone : [atvTools](https://apps.apple.com/us/app/atvtools/id1661419573), qui sait aussi installer des applis, ou AirHQ, qui envoie seulement des commandes.
+
+## Quelles étapes faire
+
+| Étape | Mi TV Stick (MiTV-AESP0) | Hisense 2K ATV4 | Autres TV |
+|---|---|---|---|
+| 1 et 2 : préparer et connecter | Oui | Oui | Oui |
+| 3 : installer | Oui, mais installe d'abord les APK depuis le téléphone (pas de `curl`) | Oui | Oui |
+| 3 bis : touche Accueil | **Oui** | **Non** | **Non** |
+| 4 : finir sur la TV | Oui | Oui | Oui |
+| 5 : enlever les trucs inutiles | Si tu veux | Si tu veux | Si tu veux |
+| 6 : couper le débogage | Oui | Oui | Oui |
 
 ## Ce qui change selon la TV
 
@@ -51,7 +63,7 @@ Le modèle et la version d'Android sont dans Paramètres → **À propos**.
 | TV | Ce qui change |
 |---|---|
 | **Hisense HiSmart 2K ATV4** (Android 11) | La TV la plus essayée. Le ménage (étape 5) coupe en plus le mode démo magasin et les applis « partenaires ». Fonds vidéo : 1080p au maximum, une vidéo 4K donne un écran noir. |
-| **Xiaomi Mi TV Stick** (MiTV-AESP0, Android 9) | Pas de `curl`. Pas d'entrées HDMI, donc le bouton Sources est vide. Le ménage coupe en plus les statistiques et les chaînes Xiaomi. Ne coupe jamais l'ancien accueil : sur certaines, la touche Accueil ne marche plus sans lui. |
+| **Xiaomi Mi TV Stick** (MiTV-AESP0, Android 9) | Pas de `curl`. Pas d'entrées HDMI, donc le bouton Sources est vide. Le ménage coupe en plus les statistiques et les chaînes Xiaomi. La touche Accueil garde l'ancien accueil après l'étape 3 : fais l'étape 3 bis, qui le désactive. |
 | **Google TV** (l'accueil a des onglets et de grandes suggestions) | La touche Accueil peut continuer à ouvrir l'accueil Google, même après l'étape 3. TV Accueil reste alors dans la liste des applis. N'essaie pas de forcer en coupant l'accueil Google ou l'assistant de configuration : la TV peut redémarrer en boucle ou perdre le Wi-Fi. |
 | **Autres Android TV** (TCL, Sony, Philips…) | Pas essayées. Le ménage coupe seulement ce qui est commun à toutes, pas les applis de la marque. |
 | **Amazon Fire TV** | Pas conseillé : Amazon garde la touche Accueil pour son propre écran. |
@@ -95,6 +107,24 @@ Ensuite, efface le fichier temporaire :
 rm -f /data/local/tmp/appli.apk
 ```
 
+## Étape 3 bis : la touche Accueil (Mi TV Stick seulement)
+
+> **Seulement pour la Xiaomi Mi TV Stick `MiTV-AESP0`.** Sur une autre TV, passe à l'étape 4. Cette étape vient d'être ajoutée et n'est pas encore confirmée sur une vraie clé.
+
+Sur cette clé, l'ancien accueil reste prioritaire, même après l'étape 3. Ce bloc le désactive (rien n'est supprimé). Il faut la version 74 de TV Accueil ou une plus récente : si TV Accueil était déjà installé, fais d'abord « Mettre à jour ».
+
+```sh
+A=io.github.choulio0.tvaccueil; V=com.google.android.tvlauncher; if [ "$(getprop ro.product.model)" != "MiTV-AESP0" ]; then echo "PAS POUR CETTE TV : RIEN N'A CHANGE"; elif ! pm path $A >/dev/null 2>&1; then echo "TV ACCUEIL PAS INSTALLE"; else S=$(settings get secure enabled_accessibility_services); case "$S" in *tvaccueil*ServiceVolume*) ;; ""|null) S=$A/.ServiceVolume ;; *) S="$S:$A/.ServiceVolume" ;; esac; settings put secure enabled_accessibility_services none/none; sleep 2; settings put secure enabled_accessibility_services "$S"; settings put secure accessibility_enabled 1; pm disable-user --user 0 $V; if cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | grep -q tvaccueil; then echo "OK"; else pm enable --user 0 $V; echo "RATE : ANCIEN REMIS"; fi; fi
+```
+
+Si tu vois `OK`, ouvre YouTube et appuie sur **Accueil** avec la télécommande : TV Accueil doit s'ouvrir. Attends une minute, redémarre la clé et réessaie.
+
+Pour remettre l'ancien accueil :
+
+```sh
+pm enable --user 0 com.google.android.tvlauncher
+```
+
 ## Étape 4 : finir sur la TV
 
 1. Appuie sur la touche **Accueil** : TV Accueil doit s'ouvrir.
@@ -124,7 +154,7 @@ Chaque appli affiche `COUPE`, ou `REFUSE` si la TV ne veut pas (ce n'est pas gra
 | Mode démo magasin et applis « partenaires » | Hisense 2K ATV4 |
 | Statistiques et chaînes Xiaomi | Xiaomi |
 
-Pas touché : YouTube, Netflix et tes autres applis, le Play Store, Chromecast, l'assistant Google, le clavier, les entrées HDMI, les mises à jour de la TV. L'ancien accueil Google reste aussi, avec sa grande pub, mais tu ne le vois plus tant que la touche Accueil ouvre TV Accueil. Les pubs **dans** YouTube et les autres applis restent.
+Pas touché : YouTube, Netflix et tes autres applis, le Play Store, Chromecast, l'assistant Google, le clavier, les entrées HDMI, les mises à jour de la TV. L'ancien accueil Google reste aussi (sauf sur la Mi TV Stick, étape 3 bis), avec sa grande pub, mais tu ne le vois plus tant que la touche Accueil ouvre TV Accueil. Les pubs **dans** YouTube et les autres applis restent.
 
 ### Tout remettre
 
@@ -152,16 +182,16 @@ Sur la TV : flèche du haut → Paramètres → Réglages de l'accueil → **Met
   - [Nuvio](https://github.com/NuvioMedia/NuvioTV/releases/latest) (prends `armeabi-v7a`, ou `universal` si ça refuse)
 - **`INSTALL_FAILED_OLDER_SDK`** : la version d'Android de la TV est trop ancienne.
 - **La TV ne se connecte pas** : vérifie que le téléphone est sur le même Wi-Fi, que le débogage est activé et que l'adresse IP est la bonne.
-- **La touche Accueil ouvre encore l'ancien écran** : certaines marques la bloquent. TV Accueil reste dans la liste des applis.
+- **La touche Accueil ouvre encore l'ancien écran** : sur la Mi TV Stick, fais l'étape 3 bis. Ailleurs, certaines marques la bloquent. TV Accueil reste dans la liste des applis.
 
 ## Tout enlever
 
-Si tu as fait l'étape 5, colle d'abord le bloc de « Tout remettre ».
+Si tu as fait l'étape 5, colle d'abord le bloc de « Tout remettre ». Sur la Mi TV Stick, le bloc ci-dessous remet aussi l'ancien accueil.
 
 Ce bloc supprime TV Accueil (avec ses profils et ses fonds), Weather, Headphones et Remote Access, et enlève les réglages. Le délai de l'écran de veille se remet dans les paramètres de la TV. Nuvio se désinstalle comme une appli normale.
 
 ```sh
-S=$(settings get secure enabled_accessibility_services | sed -e 's#:*io.github.choulio0.tvaccueil/[^:]*##g' -e 's#^:##'); case "$S" in ""|null) settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0 ;; *) settings put secure enabled_accessibility_services "$S" ;; esac; cmd notification disallow_listener io.github.choulio0.tvaccueil/io.github.choulio0.tvaccueil.EcouteMedia; settings delete secure screensaver_components; settings delete secure screensaver_activate_on_sleep; for p in io.github.choulio0.tvaccueil io.github.sumyabazar1.weather io.github.maxhayim.headphones io.github.maxhayim.remoteaccess; do pm uninstall $p; done; input keyevent KEYCODE_HOME; echo "SUPPRIME"
+[ "$(getprop ro.product.model)" = "MiTV-AESP0" ] && pm enable --user 0 com.google.android.tvlauncher; S=$(settings get secure enabled_accessibility_services | sed -e 's#:*io.github.choulio0.tvaccueil/[^:]*##g' -e 's#^:##'); case "$S" in ""|null) settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0 ;; *) settings put secure enabled_accessibility_services "$S" ;; esac; cmd notification disallow_listener io.github.choulio0.tvaccueil/io.github.choulio0.tvaccueil.EcouteMedia; settings delete secure screensaver_components; settings delete secure screensaver_activate_on_sleep; for p in io.github.choulio0.tvaccueil io.github.sumyabazar1.weather io.github.maxhayim.headphones io.github.maxhayim.remoteaccess; do pm uninstall $p; done; input keyevent KEYCODE_HOME; echo "SUPPRIME"
 ```
 
 ## Crédits
