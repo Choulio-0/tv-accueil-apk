@@ -2,9 +2,30 @@
 
 Un écran d'accueil calme et sombre pour les TV Android (Android 9 ou plus récent). Il s'installe depuis un iPhone ou un téléphone Android, sans ordinateur.
 
-**Besoin d'aide ?** Donne le lien de cette page à Claude (ou à un autre assistant) et dis-lui : « Aide-moi à installer ça sur ma TV, une étape à la fois. »
+**Besoin d'aide ?** Donne le lien de cette page à Claude (ou à un autre assistant) et dis-lui : « Aide-moi à installer ça sur ma TV. Pose-moi d'abord tes questions, puis une étape à la fois. »
 
-> Pour l'assistant : guide la personne une étape à la fois, en français simple, et attends sa réponse avant de passer à la suite. Donne les commandes telles quelles. Commence par lui demander le modèle de sa TV, sa version d'Android et son téléphone, puis lis « Ce qui change selon la TV » avant l'étape 1. Si quelque chose bloque, demande-lui le texte affiché.
+## Pour Claude (ou un autre assistant)
+
+Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français simple.
+
+**Avant l'étape 1, pose-lui ces questions, une à la fois, et attends chaque réponse :**
+
+1. Quelle est la marque et le modèle de ta TV ou de ta clé TV ? (Paramètres → À propos. Une photo de l'écran suffit.)
+2. Quelle version d'Android est écrite au même endroit ?
+3. À quoi ressemble l'écran d'accueil actuel : Android TV, Google TV (onglets et grandes suggestions) ou Fire TV ?
+4. Tu as un iPhone ou un téléphone Android ? Est-il sur le même Wi-Fi que la TV ?
+5. As-tu déjà une appli pour envoyer des commandes à la TV, comme atvTools ?
+6. Veux-tu aussi Nuvio ?
+7. Veux-tu enlever les suggestions et les applis inutiles de la TV (étape 5) ? Montre-lui d'abord la liste de ce qui est coupé et demande si elle se sert de Google Play Films ou de Play Jeux.
+
+**Ensuite :**
+
+- Lis « Ce qui change selon la TV » et dis-lui ce qui change pour la sienne. Si la TV ne peut pas marcher (Android 8 ou moins, Samsung, LG, Apple TV), dis-le tout de suite et arrête-toi là. Pour une Fire TV, explique la limite et demande si elle veut continuer.
+- Donne une seule étape à la fois et attends sa réponse avant la suivante.
+- Donne les commandes telles quelles. Change seulement ce que ses réponses demandent : enlever Nuvio, ou retirer de la liste du ménage une appli qu'elle veut garder.
+- N'ajoute aucune autre appli à couper : certaines empêchent la TV de démarrer.
+- Après chaque commande, demande-lui le texte affiché et vérifie-le avant de continuer.
+- Si quelque chose bloque, regarde « Si ça bloque ». Si la réponse n'y est pas, dis que tu n'es pas sûr au lieu d'inventer.
 
 ## Avant de commencer
 
