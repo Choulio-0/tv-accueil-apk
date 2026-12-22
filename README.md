@@ -16,7 +16,7 @@ Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français s
 4. Tu as un iPhone ou un téléphone Android ? Est-il sur le même Wi-Fi que la TV ?
 5. As-tu déjà une appli pour envoyer des commandes à la TV, comme atvTools ?
 6. Veux-tu aussi Nuvio ?
-7. Veux-tu enlever les suggestions et les applis inutiles de la TV (étape 5) ? Montre-lui d'abord la liste de ce qui est coupé et demande si elle se sert de Google Play Films ou de Play Jeux.
+7. Veux-tu enlever les suggestions et les applis inutiles de la TV (étape 5) ? Dis-lui que cette étape n'a pas encore été testée sur une vraie TV et qu'elle peut la sauter. Montre-lui d'abord la liste de ce qui est coupé et demande si elle se sert de Google Play Films ou de Play Jeux.
 
 **Ensuite :**
 
@@ -102,6 +102,8 @@ rm -f /data/local/tmp/appli.apk
 3. Ton prénom, ta photo et tes fonds d'écran se règlent depuis le téléphone : flèche du haut → Paramètres → Réglages de l'accueil → **Régler depuis un téléphone**. La TV affiche une adresse à ouvrir dans Safari et un code.
 
 ## Étape 5 : enlever les trucs inutiles (si tu veux)
+
+> **Pas encore testée sur une vraie TV.** Elle a seulement été essayée sur une TV simulée. Tu peux la sauter : le reste du guide marche sans elle. Si quelque chose ne va plus après, colle le bloc de « Tout remettre ».
 
 Ce bloc coupe des applis cachées de la TV. Rien n'est supprimé, tout peut être remis. Colle-le **en une seule fois** :
 
