@@ -59,4 +59,13 @@ Tout est dans `app/src/main/java/io/github/choulio0/tvaccueil/`.
 | Mettre à jour l'accueil | `Maj` (dépôt donné au build par `-Pdepot`) |
 | Animations, dessins, icônes | `Ressort`, `VueAnimee`, `Dessin`, `Pictos`, `Icones`, `res/drawable` |
 
+### Les affichages de l'accueil (applis du bas)
+
+- Choisis dans les Réglages de l'accueil, communs à toute la TV : `Reglages.affichage` (Classique par défaut) et `Reglages.grandesIcones`. `MainActivity.appliquerAffichage` les donne au dock, tout de suite. Ils ne se règlent pas depuis la page web.
+- Dans `VueDock` : `CLASSIQUE` (`dessinerRangee`), `ETAGERE` = « Style Apple TV » (`dessinerEtagere`), `HORIZON` (`dessinerHorizon`, boucle calculée par `Dessin.surAnneau`).
+- Ajouter un affichage : une constante et son nom au bout de `AFFICHAGES` (le numéro est enregistré, donc ne pas changer l'ordre), sa méthode de dessin dans `onDraw`, puis son cas dans `cibleDefilement` et `rectFocus` (le menu et l'ouverture d'une appli partent de là). Essayer aussi « Déplacer », le passage à la rangée du haut et les grandes icônes.
+- Grandes icônes : `zoom` (1,25) agrandit tout le dessin du dock. Dans `VueDock`, utiliser `largeur()`, `hauteur()` et `cote()`, pas `getWidth()` / `getHeight()`.
+- Style Apple TV montre l'image large de l'appli (`Appli.banniere`, chargée par `Icones.demanderBanniere` seulement dans cet affichage, pour la mémoire), sinon son icône au milieu de la carte.
+- `PopupReglages` : les lignes sont repérées par leur numéro ; en ajouter une décale les suivantes (`NOMS`, `valeurs`, `focusR`, `touche`), et la fenêtre est presque aussi haute que l'écran.
+
 Le code parle d'une « appli Télécommande » : une appli à part de l'auteur, qui n'est pas dans ce dépôt. Ses routes (signées) restent dans le serveur ; sans elle, on règle tout ce qui est dans le README. « tvac » est un script de l'auteur, remplacé ici par la commande de l'étape 3 du README.

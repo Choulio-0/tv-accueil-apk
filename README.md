@@ -71,7 +71,7 @@ Il n'y a pas d'intro au départ : c'est à toi d'en ajouter une. Elle est la mê
 **Réglages de l'accueil** → **Affichage de l'accueil**, puis gauche/droite. Seules les applis du bas changent, et ça vaut pour toute la TV :
 
 - **Classique** : la rangée de départ, l'appli choisie deux fois plus grande.
-- **Style Apple TV** : des cartes larges dans une barre, le nom dessous.
+- **Style Apple TV** : des cartes larges dans une barre, le nom dessous. Une appli sans image large montre son icône au milieu de la carte.
 - **Horizon** : les applis posées sur une courbe. Celle choisie reste au milieu, et la courbe tourne en boucle.
 
 Juste en dessous, **Taille des icônes** : Normales ou Grandes, dans les trois affichages.
