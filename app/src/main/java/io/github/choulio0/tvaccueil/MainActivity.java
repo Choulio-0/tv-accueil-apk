@@ -266,6 +266,7 @@ public final class MainActivity extends Activity {
 
         // En haut à droite : icônes d'état, et la rangée cachée qui s'ouvre à leur place.
         haut = new VueHaut(this, normal);
+        haut.setRetires(Reglages.boutonsRetires(this));
         racine.addView(haut, new FrameLayout.LayoutParams(-1, Echelle.ipx(260), Gravity.TOP));
 
         // Le dock, toujours visible.
@@ -875,6 +876,10 @@ public final class MainActivity extends Activity {
 
     private void appuiLong() {
         if (!okEnfonce) return;
+        if (haut.estOuverte()) {
+            if (menuRangee(haut.courant())) okEnfonce = false;
+            return;
+        }
         Appli a = bibliotheque.estOuverte() ? bibliotheque.courante() : dock.courante();
         // Les tuiles du lanceur (Toutes les applis, Réglages) n'ont pas de menu : l'appui reste un appui court.
         if (a == null || a.speciale()) return;
@@ -901,6 +906,48 @@ public final class MainActivity extends Activity {
         });
         popup = menu;
         menu.ouvrir(r.exactCenterX(), r.top);
+    }
+
+    /** Retirer ce bouton de la rangée du haut, ou en remettre un. Faux s'il n'y a rien à proposer. */
+    private boolean menuRangee(int bouton) {
+        int nb = BoutonsHaut.cles(Reglages.boutonsRetires(this)).size();
+        List<String> choix = new ArrayList<>();
+        if (bouton != VueHaut.REGLAGES) choix.add("Retirer de la rangée");
+        if (nb > 0) choix.add("Boutons retirés (" + nb + ")");
+        if (choix.isEmpty()) return false;
+        ouvrirMenuRangee(bouton, choix, i -> {
+            if (i == 0 && bouton != VueHaut.REGLAGES) changerBouton(bouton, true);
+            else menuBoutonsRetires(bouton);
+        });
+        return true;
+    }
+
+    private void menuBoutonsRetires(int bouton) {
+        boolean[] retires = Reglages.boutonsRetires(this);
+        List<String> noms = new ArrayList<>();
+        List<Integer> boutons = new ArrayList<>();
+        for (int i = 0; i < retires.length; i++) {
+            if (!retires[i]) continue;
+            noms.add(haut.nom(i));
+            boutons.add(i);
+        }
+        ouvrirMenuRangee(bouton, noms, i -> changerBouton(boutons.get(i), false));
+    }
+
+    private void ouvrirMenuRangee(int bouton, List<String> choix, MenuAppli.Choix suite) {
+        Rect r = haut.rectBouton(bouton);
+        // Sous le nom du bouton (24 px, 14 px d'écart).
+        menu.preparer(choix.toArray(new String[0]), r, Echelle.px(14 + 24 * 1.3f + 14), suite);
+        popup = menu;
+        menu.ouvrir(r.exactCenterX(), r.bottom);
+    }
+
+    private void changerBouton(int bouton, boolean retirer) {
+        boolean[] retires = Reglages.boutonsRetires(this);
+        retires[bouton] = retirer;
+        Reglages.setBoutonsRetires(this, retires);
+        haut.setRetires(retires);
+        if (!retirer) haut.placer(bouton);
     }
 
     private void menuBibliotheque(Appli a) {
@@ -1108,10 +1155,8 @@ public final class MainActivity extends Activity {
                     break;
             }
             if (Touches.estOk(code)) {
-                if (premier) {
-                    haut.pulser();
-                    activerBouton(haut.courant());
-                }
+                if (premier) haut.pulser();
+                if (appuiCourt(e)) activerBouton(haut.courant());
                 return true;
             }
             if (Touches.estRetour(code)) {

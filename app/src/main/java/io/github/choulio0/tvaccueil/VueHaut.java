@@ -16,7 +16,8 @@ import java.util.Map;
  * Wi-Fi (le Wi-Fi toujours tout à droite ; une icône cachée laisse sa place à celle de gauche).
  * Ouverte (on monte depuis le dock) : un dock, une seule barre arrondie gris foncé qui se déplie depuis la droite,
  * avec 10 icônes rapprochées (tout à gauche, le rond du profil : « Changer de profil » ; puis Fond d'écran,
- * Mes liens, Sources…). Celle en focus grandit dans un carré arrondi de 96 px au bord blanc de 3 px,
+ * Mes liens, Sources…), moins celles qu'on a retirées (rester appuyé sur OK).
+ * Celle en focus grandit dans un carré arrondi de 96 px au bord blanc de 3 px,
  * comme les tuiles du dock du bas, et son nom s'affiche sous la barre (24 px).
  */
 final class VueHaut extends VueAnimee {
@@ -35,6 +36,7 @@ final class VueHaut extends VueAnimee {
     private final Ressort[] focusR = new Ressort[N];
     private final Ressort resistance = new Ressort(0, 0.5f);
     private int focus = FOND;
+    private boolean[] retires = new boolean[N];
     private boolean ouverte;
 
     private final Drawable[] pictos = new Drawable[N];
@@ -135,9 +137,21 @@ final class VueHaut extends VueAnimee {
         return focus;
     }
 
-    /** Met le focus sur un bouton (pour l'ouvrir depuis l'appli Télécommande). */
+    /** Les boutons retirés de la rangée. Si celui en focus l'est, son voisin de droite (sinon de gauche) le prend. */
+    void setRetires(boolean[] r) {
+        retires = r;
+        if (r[focus]) {
+            int voisin = BoutonsHaut.suivant(r, focus, 1);
+            focusR[focus].fixer(0);
+            focus = voisin >= 0 ? voisin : BoutonsHaut.suivant(r, focus, -1);
+            focusR[focus].cible = ouverte ? 1 : 0;
+        }
+        lancer();
+    }
+
+    /** Met le focus sur un bouton (pour l'ouvrir depuis l'appli Télécommande), s'il n'est pas retiré. */
     void placer(int i) {
-        if (i < 0 || i >= N || i == focus) return;
+        if (i < 0 || i >= N || i == focus || retires[i]) return;
         if (ouverte) {
             focusR[focus].cible = 0;
             focusR[i].cible = 1;
@@ -153,8 +167,8 @@ final class VueHaut extends VueAnimee {
     }
 
     void deplacer(int sens) {
-        int suivant = focus + sens;
-        if (suivant < 0 || suivant >= N) {
+        int suivant = BoutonsHaut.suivant(retires, focus, sens);
+        if (suivant < 0) {
             resistance.vitesse += Echelle.px(700) * sens;
             resistance.cible = 0;
             lancer();
@@ -168,7 +182,18 @@ final class VueHaut extends VueAnimee {
 
     /** Centre de l'icône i dans la barre (en pixels de la vue) : d'où sortent les popups. */
     float centreX(int i) {
-        return droiteBarre() - Echelle.px(MARGE_BARRE) - Echelle.px(PAS) / 2f - (N - 1 - i) * Echelle.px(PAS);
+        return centrePlace(BoutonsHaut.aDroite(retires, i));
+    }
+
+    /** Centre d'une place, comptée depuis la droite (0 = tout à droite). */
+    private float centrePlace(int place) {
+        return droiteBarre() - Echelle.px(MARGE_BARRE) - Echelle.px(PAS) / 2f - place * Echelle.px(PAS);
+    }
+
+    /** La place du bouton i dans la barre : le menu de l'appui long s'ouvre dessous. */
+    android.graphics.Rect rectBouton(int i) {
+        int x = Math.round(centreX(i)), demi = Echelle.ipx(PAS) / 2;
+        return new android.graphics.Rect(x - demi, Echelle.ipx(MARGE_HAUT), x + demi, Echelle.ipx(MARGE_HAUT + BARRE));
     }
 
     float centreY() {
@@ -180,7 +205,7 @@ final class VueHaut extends VueAnimee {
     }
 
     private float gaucheBarre() {
-        return droiteBarre() - N * Echelle.px(PAS) - 2 * Echelle.px(MARGE_BARRE);
+        return droiteBarre() - BoutonsHaut.aDroite(retires, -1) * Echelle.px(PAS) - 2 * Echelle.px(MARGE_BARRE);
     }
 
     // ------------------------------------------------------------------ dessin
@@ -201,10 +226,10 @@ final class VueHaut extends VueAnimee {
         if (etat > 0.01f) {
             image.setAlpha(Math.round(255 * etat));
             float cote = Echelle.px(ICONE_ETAT);
-            int place = N - 1;
-            dessinerEtat(c, cuiteWifi(), centreX(place--), cy, cote);
-            if (casque) dessinerEtat(c, cuiteCasque(), centreX(place--), cy, cote);
-            if (distance) dessinerEtat(c, cuiteDistance(), centreX(place), cy, cote);
+            int place = 0;
+            dessinerEtat(c, cuiteWifi(), centrePlace(place++), cy, cote);
+            if (casque) dessinerEtat(c, cuiteCasque(), centrePlace(place++), cy, cote);
+            if (distance) dessinerEtat(c, cuiteDistance(), centrePlace(place), cy, cote);
             image.setAlpha(255);
         }
 
@@ -222,7 +247,7 @@ final class VueHaut extends VueAnimee {
     private void dessinerDock(Canvas c, float t, float cy) {
         float h = Echelle.px(BARRE);
         float droite = droiteBarre() + resistance.valeur * 0.35f;
-        float gaucheFermee = centreX(N - 3) - Echelle.px(PAS) / 2f - Echelle.px(MARGE_BARRE);
+        float gaucheFermee = centrePlace(2) - Echelle.px(PAS) / 2f - Echelle.px(MARGE_BARRE);
         float gauche = Dessin.mix(gaucheFermee, gaucheBarre(), t) + resistance.valeur * 0.35f;
         int a = Math.round(255 * Math.min(1, t * 1.6f));
 
@@ -253,7 +278,7 @@ final class VueHaut extends VueAnimee {
             c.drawRoundRect(r.left + ep / 2f, r.top + ep / 2f, r.right - ep / 2f, r.bottom - ep / 2f,
                     rr - ep / 2f, rr - ep / 2f, bord);
         }
-        for (int i = 0; i < N; i++) dessinerIcone(c, i, t, cy, a);
+        for (int i = 0; i < N; i++) if (!retires[i]) dessinerIcone(c, i, t, cy, a);
         c.restoreToCount(sauve);
 
         for (int i = 0; i < N; i++) {
@@ -265,7 +290,7 @@ final class VueHaut extends VueAnimee {
     private void dessinerIcone(Canvas c, int i, float t, float cy, int aBarre) {
         float f = Math.max(0, Math.min(1, focusR[i].valeur));
         // Les icônes arrivent de droite à gauche pendant que la barre se déplie.
-        float retard = (N - 1 - i) * 0.06f;
+        float retard = BoutonsHaut.aDroite(retires, i) * 0.06f;
         float ti = Math.max(0, Math.min(1, (t - retard) / (1 - retard)));
         if (ti <= 0.005f) return;
         int a = Math.round(Math.min(aBarre, 255 * ti));

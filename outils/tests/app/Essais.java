@@ -98,11 +98,28 @@ public final class Essais {
                 + "?nom=a.mp4 HTTP/1.1\r\nContent-Length: 300000000\r\n\r\n").getBytes(StandardCharsets.UTF_8)));
     }
 
+    private static void rangeeDuHaut() {
+        // Paramètres ne se retire pas, un nom inconnu (autre version) est ignoré.
+        boolean[] r = BoutonsHaut.lire(java.util.Arrays.asList("profil", "sources", "wifi", "parametres", "inconnu"));
+        egal("[profil, sources, wifi]", BoutonsHaut.cles(r).toString());
+        egal(VueHaut.METEO, BoutonsHaut.suivant(r, VueHaut.LIENS, 1));
+        egal(VueHaut.LIENS, BoutonsHaut.suivant(r, VueHaut.METEO, -1));
+        egal(-1, BoutonsHaut.suivant(r, VueHaut.CASQUE, 1));
+        egal(-1, BoutonsHaut.suivant(r, VueHaut.FOND, -1));
+        egal(7, BoutonsHaut.aDroite(r, -1));
+        egal(0, BoutonsHaut.aDroite(r, VueHaut.CASQUE));
+        java.util.Arrays.fill(r, true);
+        r = BoutonsHaut.lire(BoutonsHaut.cles(r));
+        egal(1, BoutonsHaut.aDroite(r, -1));
+        egal(VueHaut.REGLAGES, BoutonsHaut.suivant(r, -1, 1));
+    }
+
     private static void lien(String origine, String attendu) {
         egal(attendu, Liens.normaliser(Uri.parse(origine)).toString());
     }
 
     public static void main(String[] args) throws Exception {
+        rangeeDuHaut();
         File racine = Files.createTempDirectory("essais").toFile();
         menage(racine);
         serveur(racine);

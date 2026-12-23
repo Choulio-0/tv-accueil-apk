@@ -11,7 +11,8 @@ import android.text.TextPaint;
 import android.view.KeyEvent;
 
 /**
- * Le menu quand on reste appuyé sur OK sur une appli : il apparaît au-dessus de la tuile (et en sort).
+ * Le menu quand on reste appuyé sur OK sur une appli : il apparaît au-dessus de la tuile (et en sort), ou dessous
+ * pour un bouton de la rangée du haut.
  * Haut/bas pour choisir, OK pour valider, Retour pour fermer.
  */
 final class MenuAppli extends VuePopup {
@@ -64,7 +65,8 @@ final class MenuAppli extends VuePopup {
         float x = ancre.exactCenterX() - l / 2f;
         x = Math.max(Echelle.px(MARGE_COTE), Math.min(x, largeur - Echelle.px(MARGE_COTE) - l));
         float bas = ancre.top - ecartAuDessus;
-        float haut = Math.max(Echelle.px(54), bas - h);
+        // Tout en haut de l'écran (rangée du haut), il n'y a pas de place au-dessus : le menu va dessous.
+        float haut = bas <= Echelle.px(54) ? ancre.bottom + ecartAuDessus : Math.max(Echelle.px(54), bas - h);
         p.set(x, haut, x + l, haut + h);
     }
 
