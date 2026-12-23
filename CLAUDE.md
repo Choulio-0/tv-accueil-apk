@@ -59,7 +59,7 @@ Tout est dans `app/src/main/java/io/github/choulio0/tvaccueil/`.
 | Bonjour, heure, date | `Textes` |
 | Météo | `Meteo` (lit l'appli Weather) |
 | Dock et ses trois affichages | `VueDock` ; applis par défaut : `Applis` |
-| Les fêtes (Noël, Nouvel An) | `Fete` (dates : `ANNEE`, textes, essai), `Habillage` (tuiles), `VueFete` (décor) |
+| Les fêtes (Noël, Nouvel An) | `Fete` (dates : `ANNEE`, textes, essai), `Habillage` (tuiles, fenêtres, rangée du haut, chapeaux, guirlandes), `VueFete` (décor) |
 | Menu en restant appuyé sur OK | `MenuAppli` |
 | Toutes les applis | `VueBibliotheque` |
 | Rangée du haut | `VueHaut`, `BoutonsHaut` (boutons retirés) |
