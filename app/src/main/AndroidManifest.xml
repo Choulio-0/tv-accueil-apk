@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+
+    <!-- INTERNET : pour le petit serveur sur le Wi-Fi de la maison (appli Télécommande), qui n'accepte que les
+         adresses du réseau local, et pour « Mettre à jour l'accueil » (GitHub, seulement quand on appuie dessus). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- « Mettre à jour l'accueil » : Android demande quand même de confirmer chaque installation. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- L'état du réseau et du Wi-Fi, pour l'icône en haut à droite
+         (permissions « normales », accordées à l'installation, sans question). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Seulement pour lire le NOM du réseau Wi-Fi dans la popup Wi-Fi (Android l'exige depuis la version 10).
+         Jamais demandée à l'écran : accordée une fois par adb (pm grant), sinon la popup dit juste « Connecté ». -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Popup Casque : la liste des casques jumelés, leur état, et OK pour les connecter.
+         Android 11 : permissions « normales », accordées à l'installation, sans question.
+         Android 12 et plus : « Appareils à proximité », accordée par tvac (pm grant). -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Le délai avant l'écran de veille, réglé depuis l'appli Télécommande (onglet Réglages).
+         Jamais demandée à l'écran : accordée une fois par adb (tvac : appops set … WRITE_SETTINGS allow). -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <!-- Android 11 : ce que le lanceur a le droit de voir. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <!-- La météo vient de l'appli Weather (io.github.sumyabazar1.weather). -->
+        <provider android:authorities="io.github.sumyabazar1.weather.glance" />
+        <!-- Ce que la rangée du haut ouvre. -->
+        <package android:name="io.github.sumyabazar1.weather" />
+        <package android:name="io.github.maxhayim.remoteaccess" />
+        <package android:name="io.github.maxhayim.headphones" />
+        <package android:name="com.android.vending" />
+        <package android:name="com.google.android.tv" />
+        <intent>
+            <action android:name="com.android.tv.action.VIEW_INPUTS" />
+        </intent>
+        <!-- Popup Sources : les noms des entrées HDMI (fournis par les services d'entrée de la TV). -->
+        <intent>
+            <action android:name="android.media.tv.TvInputService" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.WIFI_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.WIRELESS_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.APPLICATION_DETAILS_SETTINGS" />
+            <data android:scheme="package" />
+        </intent>
+        <!-- « Envoyer à la TV » : les applis qui ouvrent les liens, et le navigateur de la TV. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <package android:name="com.tcl.browser" />
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:banner="@drawable/banniere"
+        android:icon="@drawable/icone"
+        android:label="@string/app_name"
+        android:supportsRtl="false"
+        android:theme="@style/Theme.Accueil">
+
+        <!-- Où « Mettre à jour l'accueil » cherche les nouvelles versions (voir app/build.gradle.kts). -->
+        <meta-data android:name="depot" android:value="${depot}" />
+
+        <activity
+            android:name=".MainActivity"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:resizeableActivity="false"
+            android:screenOrientation="landscape"
+            android:stateNotNeeded="true">
+            <!-- Écran d'accueil (touche Accueil, démarrage de la TV). -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- Visible aussi dans la liste des applis de la TV. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Écran de veille (aperçu, et secours si la TV ne lance pas le sien). Exporté pour « tvac veille ». -->
+        <activity
+            android:name=".ApercuVeille"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.Accueil.Veille" />
+
+        <!-- La vidéo d'intro du démarrage de la TV (lancée par l'accueil ; exportée pour « tvac intro »). -->
+        <activity
+            android:name=".Intro"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.Accueil.Veille" />
+
+        <!-- La popup « Connecter un appareil » (code à 4 chiffres pour l'appli Télécommande). Dans sa propre tâche,
+             pour s'ouvrir par-dessus n'importe quelle appli et y revenir une fois fermée. -->
+        <activity
+            android:name=".CodeAppareil"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="io.github.choulio0.tvaccueil.code"
+            android:noHistory="true"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.Accueil.Popup" />
+
+        <!-- L'économiseur d'écran de la TV : activé par tvac (screensaver_components). -->
+        <service
+            android:name=".Veille"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+
+        <!-- La barre de volume partout : service d'accessibilité qui ne regarde que les touches de volume.
+             Activé par tvac (enabled_accessibility_services). -->
+        <service
+            android:name=".ServiceVolume"
+            android:exported="false"
+            android:label="@string/volume_nom"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/service_volume" />
+        </service>
+
+        <!-- Les réponses de l'installateur d'Android (« Mettre à jour l'accueil »). -->
+        <receiver
+            android:name=".Maj$Retour"
+            android:exported="false" />
+
+        <!-- Précédent / Suivant de l'appli Télécommande dans Disney+, Spotify… : pour commander le lecteur
+             de l'appli à l'écran, Android exige « l'accès aux notifications ». Ce service ne lit aucune
+             notification. Autorisé par tvac (cmd notification allow_listener). -->
+        <service
+            android:name=".EcouteMedia"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

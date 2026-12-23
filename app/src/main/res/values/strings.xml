@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Accueil</string>
+    <string name="volume_nom">Barre de volume TV Accueil</string>
+    <string name="volume_description">Affiche la barre de volume et les messages de TV Accueil, et remplit la case de texte ouverte quand on tape depuis l\'appli Télécommande. Ne prend aucune touche, sauf Accueil sur la Mi TV Stick.</string>
+</resources>
