@@ -3,6 +3,7 @@
 Écran d'accueil pour Android TV (Android 9 ou plus). Java, sans bibliothèque, vues dessinées en code. Ce fichier est pour Claude, quand quelqu'un veut changer son accueil.
 
 - **Ce que l'accueil sait faire, et où ça se règle** : `README.md`, « Tout ce que la TV sait faire ». Lis-le avant de dire qu'une fonction n'existe pas.
+- **Ce qui est nouveau à chaque version** : `NOUVEAUTES.md`.
 - **Installer sur une TV** : `README.md`, étapes 1 à 6.
 - **Faire sa propre version** : `README.md`, « Faire ta propre version ».
 
@@ -17,7 +18,21 @@ Souvent quelqu'un qui n'a pas d'ordinateur et ne code pas. Réponds en français
 - `versionCode` = numéro du build. Android refuse une version plus ancienne : pour revenir en arrière, annule le changement dans `main` et refais un build.
 - **Ne supprime et ne remplace jamais `cle.p12`** (la clé de signature, chiffrée par le secret `CLE_MOT_DE_PASSE`). Sans elle, il faut désinstaller l'accueil et perdre ses profils. Ne demande jamais le mot de passe dans la conversation.
 - Ne change pas `applicationId` : les commandes du README, Weather et « Mettre à jour l'accueil » en dépendent.
-- Récupérer les nouveautés de l'original : `git fetch https://github.com/Choulio-0/tv-accueil-apk.git main`, puis `git merge FETCH_HEAD` sur une branche. En cas de conflit, garde les changements de la personne et explique-lui ce qui change. Si tu n'as pas accès à l'original : bouton « Sync fork » sur la page GitHub de sa copie (s'il propose « Discard commits », ne pas l'accepter : ça efface ses changements).
+- Récupérer les nouveautés de l'original, ou « mettre à jour » sa version : voir « Récupérer les nouveautés » juste après.
+
+## Récupérer les nouveautés
+
+Quand la personne demande la mise à jour ou les nouveautés, dans cet ordre :
+
+1. Sur une branche : `git fetch https://github.com/Choulio-0/tv-accueil-apk.git main`.
+2. Lis ce qui est nouveau pour elle : `git diff HEAD...FETCH_HEAD -- NOUVEAUTES.md` (les lignes ajoutées sont les versions qu'elle n'a pas ; si le fichier n'existait pas chez elle, tout est nouveau). Lis aussi ce qui a changé dans `README.md` et `CLAUDE.md`.
+3. Dis-lui en français simple ce qu'il y a de nouveau, version par version, ce qui touche à ses propres changements, et ce qu'il y aura à faire après. Demande son accord.
+4. `git merge FETCH_HEAD`. En cas de conflit, garde les changements de la personne et explique-lui ce qui change. Les parties « Pour ton Claude » de `NOUVEAUTES.md` disent où ça risque de coincer.
+5. Vérifie, fais essayer, puis mets dans `main` avec son accord.
+
+Si tu n'as pas accès à l'original : note le dernier commit de `main`, fais-lui utiliser le bouton « Sync fork » sur la page GitHub de sa copie (s'il propose « Discard commits », ne pas l'accepter : ça efface ses changements), puis lis les lignes ajoutées à `NOUVEAUTES.md` depuis ce commit. Attention : « Sync fork » met tout de suite les nouveautés dans `main`, donc publie une version.
+
+`NOUVEAUTES.md` est le journal de l'original : ne le change pas dans un fork, sinon il y aura un conflit à chaque fois.
 
 ## Vérifier
 
