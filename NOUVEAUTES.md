@@ -7,6 +7,24 @@ Ce qui change à chaque version, la plus récente en haut. Le journal commence �
 
 Les numéros sont ceux des versions d'ici. Ta copie a les siens, qui n'ont rien à voir.
 
+## Prochaine version
+
+**Nouveau**
+
+- **L'accueil fête Noël**, les 24 et 25 décembre 2026 : la neige tombe, le traîneau du Père Noël passe, les applis sont enneigées avec une guirlande, et celle choisie porte un bonnet.
+- **Et le Nouvel An**, du 31 décembre à 6 h au 1er janvier à midi : feux d'artifice, applis dorées, le temps qui reste à côté de la date, un compte à rebours au milieu de l'écran la dernière minute, puis « Bonne année 2027 ».
+- **Partout sur l'accueil** : rangée du haut, fenêtres, « Qui regarde ? », Toutes les applis, heure, barre de volume, et une guirlande en haut de l'écran. Le décor est aussi sur l'écran de veille. Après les fêtes, tout redevient normal tout seul.
+- Pour l'essayer avant, ou ne pas en vouloir : Réglages de l'accueil → « Décorations des fêtes ».
+
+**À faire après la mise à jour** : rien.
+
+**Pour ton Claude**
+
+- Nouveaux fichiers : `Fete` (dates, textes, essai), `Habillage` (tuiles, fenêtres, chapeaux, guirlandes), `VueFete` (neige, traîneau, feux d'artifice, compte à rebours).
+- Fichiers changés : `MainActivity`, `VueDock`, `Dessin`, `VueVeille`, `PopupReglages`, `Reglages`, `Textes`, `VueAnimee`, `VueBibliotheque`, `VueHaut`, `VuePopup`, `VueQui`, `VueVolume`, `TexteOmbre`, et `outils/tests/app/Essais.java`.
+- `PopupReglages` : une ligne de plus, à la fin (les numéros des autres ne changent pas), et des lignes un peu moins hautes (58 au lieu de 62) pour que la fenêtre tienne à l'écran.
+- `Dessin.tuile` appelle maintenant `Habillage.tuile` : si la personne a changé le dessin des tuiles, garder cet appel à la fin.
+
 ## Version 92 (23/12/2026)
 
 **Nouveau**

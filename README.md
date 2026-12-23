@@ -76,6 +76,15 @@ Il n'y a pas d'intro au départ : c'est à toi d'en ajouter une. Elle est la mê
 
 Juste en dessous, **Taille des icônes** : Normales ou Grandes, dans les trois affichages.
 
+### Les fêtes
+
+L'accueil s'habille tout seul, partout (applis, rangée du haut, fenêtres, « Qui regarde ? »), puis redevient normal :
+
+- **Noël**, les 24 et 25 décembre 2026 : la neige tombe, le traîneau passe, les applis ont de la neige et une guirlande.
+- **Nouvel An**, du 31 décembre 2026 à 6 h au 1er janvier 2027 à midi : feux d'artifice, applis dorées, et un compte à rebours au milieu de l'écran la dernière minute.
+
+**Réglages de l'accueil** → **Décorations des fêtes**, gauche/droite : **Automatiques**, **Essai : Noël**, **Essai : Nouvel An** (minuit arrive 15 secondes après : appuie vite sur Retour), ou **Jamais**. L'essai s'arrête quand on ouvre une appli. Cette ligne disparaît une fois les fêtes passées.
+
 ### La rangée du haut (flèche du haut depuis le dock)
 
 | Bouton | Ce qu'il fait |
