@@ -4,9 +4,17 @@ Un écran d'accueil calme et sombre pour les TV Android (Android 9 ou plus réce
 
 **Besoin d'aide ?** Donne le lien de cette page à Claude (ou à un autre assistant) et dis-lui : « Aide-moi à installer ça sur ma TV. Pose-moi d'abord tes questions, puis une étape à la fois. »
 
+- [Tout ce que la TV sait faire](#tout-ce-que-la-tv-sait-faire) : intro, fonds d'écran, profils, écran de veille…
+- [Installer](#avant-de-commencer)
+- [Faire ta propre version](#faire-ta-propre-version) : changer l'accueil avec ton Claude
+
 ## Pour Claude (ou un autre assistant)
 
 Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français simple.
+
+- **Elle demande si TV Accueil sait faire quelque chose** (une intro, un fond vidéo…) : lis « Tout ce que la TV sait faire » avant de répondre. Si sa TV n'a pas ce qui y est écrit, sa version est trop ancienne : « Mettre à jour ».
+- **Elle veut changer l'accueil lui-même** : va à « Faire ta propre version », et lis `CLAUDE.md`.
+- **Elle veut l'installer** : la suite est pour toi.
 
 **Avant l'étape 1, pose-lui ces questions, une à la fois, et attends chaque réponse :**
 
@@ -27,6 +35,93 @@ Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français s
 - N'ajoute aucune autre appli à couper : certaines empêchent la TV de démarrer.
 - Après chaque commande, demande-lui le texte affiché et vérifie-le avant de continuer.
 - Si quelque chose bloque, regarde « Si ça bloque ». Si la réponse n'y est pas, dis que tu n'es pas sûr au lieu d'inventer.
+
+## Tout ce que la TV sait faire
+
+### Où se trouvent les réglages
+
+- **Réglages de l'accueil** : depuis le dock, flèche du haut → **Paramètres** → **Réglages de l'accueil**. Aussi tout au bout de **Toutes les applis**.
+- **La page pour téléphone** : dans les Réglages de l'accueil, **Régler depuis un téléphone**. La TV affiche une adresse et un code à 4 chiffres. Ouvre l'adresse dans Safari ou Chrome, sur le même Wi-Fi, et tape le code. Rien à installer. Laisse la fenêtre du code ouverte sur la TV pendant ce temps.
+
+### L'intro au démarrage
+
+Une vidéo de ton choix, en plein écran et avec le son, à chaque démarrage de la TV (pas à chaque sortie de veille). N'importe quelle touche la passe, sauf le volume.
+
+- **La mettre ou la changer** : page pour téléphone → « L'intro au démarrage » → **Choisir une vidéo**. 1080p et 300 Mo au plus ; il doit rester 500 Mo libres sur la TV.
+- **La couper sans l'effacer** : même endroit, décoche « La jouer quand la TV s'allume ».
+- **La voir tout de suite** : « La voir sur la TV » sur la page, ou **Voir l'intro** dans les Réglages de l'accueil.
+- **L'effacer** : « Supprimer l'intro » sur la page.
+
+Il n'y a pas d'intro au départ : c'est à toi d'en ajouter une. Elle est la même pour tous les profils. Si la page n'a pas cette partie, mets TV Accueil à jour.
+
+### L'écran d'accueil
+
+- « Bonjour », « Bonsoir » ou « Bonne nuit » avec ton prénom, l'heure, la date et la météo (elle vient de l'appli Weather : ouvre-la une fois pour choisir ta ville).
+- En haut à droite : le Wi-Fi, et, quand ils servent, le casque et l'accès à distance.
+- En bas, **le dock** avec tes applis. Il commence avec YouTube, Netflix, Prime Video, Crunchyroll, Disney+, The Chosen, Spotify et Nuvio (celles qui sont installées).
+- **Toutes les applis** : la dernière tuile du dock.
+
+### Changer le dock
+
+- Reste appuyé sur **OK** sur une appli du dock : **Déplacer**, **Retirer du dock**, **Infos de l'appli**. Pour déplacer : gauche/droite, OK pour poser, Retour pour annuler.
+- Dans Toutes les applis, reste appuyé sur OK : **Ajouter au dock**.
+
+### La rangée du haut (flèche du haut depuis le dock)
+
+| Bouton | Ce qu'il fait |
+|---|---|
+| Changer de profil | Ouvre « Qui regarde ? » |
+| Fond d'écran | Choisir parmi tes images et tes vidéos. Rester appuyé sur OK : supprimer |
+| Mes liens | Des liens enregistrés, à ouvrir sur la TV. Ils s'ajoutent avec l'appli Télécommande (voir plus bas), donc c'est vide sans elle |
+| Sources | Les entrées HDMI, avec ce qui est branché |
+| Météo | Ouvre Weather |
+| Play Store | Ouvre le Play Store |
+| Paramètres | Stockage et mémoire libres, version d'Android, raccourcis vers les paramètres de la TV, Réglages de l'accueil |
+| Accès à distance | Dit si le débogage par le réseau est allumé, et l'adresse de la TV |
+| Casque | Par où sort le son ; connecter ou déconnecter un casque Bluetooth déjà jumelé |
+| Wi-Fi | Réseau, signal, adresse, vitesse ; changer de réseau |
+
+### Les fonds d'écran
+
+Photos, GIF et vidéos (en boucle, sans le son).
+
+- **En ajouter** : page pour téléphone → « Tes fonds d'écran » → **Ajouter des photos ou des vidéos**. Vidéo : 1080p et 300 Mo au plus.
+- **Changer** : touche un fond sur la page, ou bouton Fond d'écran sur la TV.
+
+### Les profils
+
+Jusqu'à 4. Chacun a son prénom, sa photo, son dock et ses fonds.
+
+- **Créer, renommer, changer la photo, supprimer** : page pour téléphone → « Les profils ». Toucher un profil fait passer la TV dessus.
+- **« Qui regarde ? »** s'affiche au démarrage et à la sortie de veille dès qu'il y a au moins 2 profils.
+
+### L'écran de veille
+
+Après 5 minutes sans toucher : tes fonds en diaporama (20 secondes chacun), avec l'heure en très grand, la date et la température. N'importe quelle touche pour sortir.
+
+- **Le voir** : Réglages de l'accueil → **Voir l'écran de veille**.
+- **Changer le délai** : colle cette commande (le nombre est en millisecondes ; 600000 = 10 minutes) :
+
+```sh
+settings put system screen_off_timeout 600000
+```
+
+### La barre de volume
+
+Une barre à droite avec le chiffre, dans toutes les applis. Dans les Réglages de l'accueil :
+
+- **Ajuster la barre de volume** : la déplacer et changer sa taille, avec les flèches.
+- **La barre de volume reste** : gauche/droite pour la durée, de 0,5 à 10 secondes.
+
+### Le reste des Réglages de l'accueil
+
+- **Animations réduites** : presque plus de mouvements, si la TV est lente.
+- **Appareils connectés** : seulement pour l'appli Télécommande.
+- **Mettre à jour l'accueil**.
+
+### Ce qui n'est pas là
+
+L'auteur a aussi une appli « Télécommande » pour Android (télécommande, clavier, liens, recherche). Elle n'est pas publiée. Quelques écrans de la TV en parlent, mais tout ce qui est décrit ici marche sans elle, sauf « Mes liens » et « Appareils connectés ».
 
 ## Avant de commencer
 
@@ -129,7 +224,7 @@ pm enable --user 0 com.google.android.tvlauncher
 
 1. Appuie sur la touche **Accueil** : TV Accueil doit s'ouvrir.
 2. Ouvre **Weather** une fois et choisis ta ville, pour voir la météo.
-3. Ton prénom, ta photo et tes fonds d'écran se règlent depuis le téléphone : flèche du haut → Paramètres → Réglages de l'accueil → **Régler depuis un téléphone**. La TV affiche une adresse à ouvrir dans Safari et un code.
+3. Ton prénom, ta photo, tes fonds d'écran et l'intro du démarrage se règlent depuis le téléphone : flèche du haut → Paramètres → Réglages de l'accueil → **Régler depuis un téléphone**. La TV affiche une adresse à ouvrir dans Safari et un code.
 
 ## Étape 5 : enlever les trucs inutiles (si tu veux)
 
@@ -171,6 +266,48 @@ Par sécurité, quand tout marche, coupe le **débogage** dans les Options pour 
 ## Mettre à jour
 
 Sur la TV : flèche du haut → Paramètres → Réglages de l'accueil → **Mettre à jour l'accueil**. Confirme quand Android le demande. Les profils et les fonds sont gardés.
+
+## Faire ta propre version
+
+Tu peux changer l'accueil (couleurs, tailles, boutons, nouvelles fonctions) avec ton Claude, sans rien changer sur la TV des autres. Tu travailles dans ta copie du projet, un « fork », et GitHub fabrique ton APK gratuitement. Pas besoin d'ordinateur.
+
+> **Pas encore essayé en entier.** Le code est celui de la vraie appli, mais la fabrication dans une copie n'a pas encore servi à quelqu'un. Si un build échoue, donne le message à ton Claude.
+
+### Préparer (une seule fois)
+
+1. Crée un compte sur [GitHub](https://github.com/signup) si tu n'en as pas.
+2. Ouvre [la page pour copier le projet](https://github.com/Choulio-0/tv-accueil-apk/fork) et appuie sur **Create fork**.
+3. Dans **ta copie** : **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Nom : `CLE_MOT_DE_PASSE`. Valeur : un mot de passe au hasard d'au moins 20 caractères, créé et gardé dans ton gestionnaire de mots de passe. Ne le donne à personne, même pas à Claude. Si tu le perds, il faudra désinstaller l'accueil pour mettre une nouvelle version.
+4. Onglet **Actions** : accepte d'activer les workflows, puis **Construire mon APK** → **Run workflow**. Attends la coche verte.
+5. Sur [claude.ai/code](https://claude.ai/code), connecte GitHub et choisis ta copie.
+
+### Mettre ta version sur la TV (une seule fois)
+
+Android refuse d'installer ta version par-dessus l'autre, car la signature n'est pas la même. **Il faut d'abord désinstaller, ce qui efface tes profils, tes fonds et ton intro.** Garde les fichiers sur ton téléphone.
+
+1. Remets le débogage (étape 1) et connecte-toi (étape 2).
+2. Désinstalle :
+
+```sh
+[ "$(getprop ro.product.model)" = "MiTV-AESP0" ] && pm enable --user 0 com.google.android.tvlauncher; pm uninstall io.github.choulio0.tvaccueil
+```
+
+3. Colle le bloc de l'étape 3, en remplaçant `i $A $D/latest/download/tv-accueil.apk` par `i $A https://github.com/TON-COMPTE/tv-accueil-apk/releases/latest/download/tv-accueil.apk`, avec ton nom de compte GitHub. Ne change rien d'autre : Weather, Headphones et Remote Access viennent toujours d'ici. Si la TV n'a pas `curl`, installe cet APK depuis le téléphone.
+4. Sur la Mi TV Stick, refais l'étape 3 bis. Finis avec les étapes 4 et 6.
+
+### Ensuite, à chaque changement
+
+1. Dis à ton Claude ce que tu veux. Il fait le changement dans ta copie et te demande avant de le publier.
+2. Quand c'est dans `main`, GitHub fabrique la nouvelle version en quelques minutes.
+3. Sur la TV : **Mettre à jour l'accueil**. Ta TV cherche maintenant dans ta copie. Tes profils et tes fonds sont gardés.
+
+### Récupérer les nouveautés d'ici
+
+Dis à ton Claude : « Récupère les nouveautés de Choulio-0/tv-accueil-apk sans perdre mes changements. »
+
+### Revenir à la version d'ici
+
+Désinstalle comme ci-dessus, puis refais l'étape 3 sans rien changer.
 
 ## Si ça bloque
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ni événements (0) ni touches (sauf Accueil sur la Mi TV Stick, demandé dans ServiceVolume). Le service dessine la barre de volume et les bulles par-dessus tout, et il
+     peut remplir la case de texte qui a le focus (clavier de l'appli Télécommande) : c'est pour ça qu'il a le
+     droit de lire le contenu des fenêtres, seulement quand on tape du texte depuis l'appli, ou pour donner à
+     l'appli le nom de l'appli affichée (en-tête « Sur la TV »). -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canRequestFilterKeyEvents="true"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/volume_description" />

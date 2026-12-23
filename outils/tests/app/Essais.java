@@ -1,0 +1,130 @@
+package io.github.choulio0.tvaccueil;
+
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.net.Uri;
+
+import java.io.File;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.concurrent.atomic.AtomicReference;
+
+/** Essais de l'accueil, lancés par outils/test-java.sh (sans TV ni SDK Android). */
+public final class Essais {
+    private static void egal(Object attendu, Object recu) {
+        if (!attendu.equals(recu)) throw new AssertionError("attendu : " + attendu + "\n  reçu    : " + recu);
+    }
+
+    /** Envoie ces octets au vrai serveur ; renvoie la première ligne de sa réponse (vide = coupé sans réponse). */
+    private static String demander(String demande) throws Exception {
+        for (int essai = 0; ; essai++) {
+            try (Socket s = new Socket(InetAddress.getLoopbackAddress(), Serveur.PORT)) {
+                s.setSoTimeout(10_000);
+                s.getOutputStream().write(demande.getBytes(StandardCharsets.UTF_8));
+                String r = new String(s.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                return r.split("\r\n")[0];
+            } catch (java.net.ConnectException e) {
+                if (essai == 50) throw e;
+                Thread.sleep(100); // Le serveur démarre.
+            }
+        }
+    }
+
+    private static void serveur(File racine) throws Exception {
+        AtomicReference<Throwable> plantage = new AtomicReference<>();
+        // Sur Android, une erreur que personne n'attrape ferme l'accueil et la barre de volume.
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            plantage.set(e);
+            e.printStackTrace();
+            if (t.getName().equals("main")) System.exit(1);
+        });
+        Context c = new ContextWrapper(null) {
+            @Override
+            public Context getApplicationContext() {
+                return this;
+            }
+
+            @Override
+            public File getExternalFilesDir(String type) {
+                return type == null ? racine : new File(racine, type);
+            }
+        };
+        Serveur.demarrer(c);
+        egal("HTTP/1.1 400 Bad Request", demander("GET /info?a=%zz HTTP/1.1\r\n\r\n"));
+        String json = "{\"a\":" + "[".repeat(60_000);
+        egal("HTTP/1.1 400 Bad Request", demander("POST /appairage/debut HTTP/1.1\r\nContent-Length: " + json.length()
+                + "\r\n\r\n" + json));
+        egal("HTTP/1.1 401 Unauthorized", demander("GET /etat HTTP/1.1\r\n\r\n"));
+        if (plantage.get() != null) throw new AssertionError("le serveur a planté", plantage.get());
+    }
+
+    private static void menage(File racine) throws Exception {
+        File fonds = new File(racine, "fonds"), intro = new File(racine, "intro");
+        fonds.mkdirs();
+        intro.mkdirs();
+        for (String n : new String[]{"mer.jpg", ".film.mp4.envoi", ".Plage.jpg.renomme", ".mer.jpg.renomme"}) {
+            Files.write(new File(fonds, n).toPath(), n.getBytes());
+        }
+        Files.write(new File(intro, ".intro-1234.envoi").toPath(), new byte[1]);
+        Files.write(new File(intro, "intro.mp4").toPath(), new byte[1]);
+        Fonds.nettoyer(racine);
+        // L'envoi coupé part ; un fond arrêté au milieu d'un changement de nom revient, sans rien écraser.
+        egal("[.mer.jpg.renomme, Plage.jpg, mer.jpg]", noms(fonds));
+        egal("[intro.mp4]", noms(intro));
+        egal("mer.jpg", new String(Files.readAllBytes(new File(fonds, "mer.jpg").toPath())));
+        Fonds.nettoyer(null); // Stockage pas encore prêt au démarrage.
+    }
+
+    private static String noms(File d) {
+        String[] l = d.list();
+        java.util.Arrays.sort(l);
+        return java.util.Arrays.toString(l);
+    }
+
+    /** Un fichier envoyé reste dans le flux (300 Mo en mémoire planteraient l'accueil) ; le reste est limité à 64 Ko. */
+    private static void envois() throws Exception {
+        for (String chemin : new String[]{"/fond/envoyer", "/intro/envoyer", "/web/envoyer", "/web/intro/envoyer"}) {
+            Demande d = lireDemande(chemin);
+            egal(300_000_000L, d.taille);
+            egal(true, d.flux != null);
+        }
+        egal(true, lireDemande("/web/intro") == null);
+    }
+
+    private static Demande lireDemande(String chemin) throws Exception {
+        return Demande.lire(new java.io.ByteArrayInputStream(("POST " + chemin
+                + "?nom=a.mp4 HTTP/1.1\r\nContent-Length: 300000000\r\n\r\n").getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static void lien(String origine, String attendu) {
+        egal(attendu, Liens.normaliser(Uri.parse(origine)).toString());
+    }
+
+    public static void main(String[] args) throws Exception {
+        File racine = Files.createTempDirectory("essais").toFile();
+        menage(racine);
+        serveur(racine);
+        envois();
+
+        egal(false, Fonds.depasse(1920, 1080));
+        egal(false, Fonds.depasse(1080, 1920)); // Vidéo de téléphone, debout.
+        egal(false, Fonds.depasse(1920, 1088));
+        egal(true, Fonds.depasse(3840, 2160));
+        egal(true, Fonds.depasse(1920, 1440));
+
+        lien("https://youtu.be/abc?t=5", "https://www.youtube.com/watch?v=abc&t=5");
+        lien("https://m.youtube.com/shorts/abc", "https://www.youtube.com/watch?v=abc");
+        lien("https://www.crunchyroll.com/fr/series/GRMG8ZQZR/one-piece", "crunchyroll://series/GRMG8ZQZR");
+        lien("https://www.primevideo.com/x?gti=amzn1.dv.gti.1", "https://app.primevideo.com/detail?gti=amzn1.dv.gti.1");
+        lien("https://www.netflix.com/title/1", "https://www.netflix.com/title/1");
+
+        // La même signature que dans l'appli (outils/tests/telecommande).
+        egal("66b0a1469cbbf4455c6acae861ff093c25b4940b1a3164fdb6af7719289b7be8",
+                Appareils.signer("cle".getBytes(), "POST", "/lien?a=1", "123",
+                        "{\"é\":1}".getBytes(StandardCharsets.UTF_8)));
+        System.out.println("Accueil : OK");
+        System.exit(0);
+    }
+}

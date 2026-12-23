@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Ma TV</title>
+<style>
+  body { margin: 0; background: #0e1016; color: #fff; font: 17px/1.4 -apple-system, system-ui, sans-serif;
+         padding: 20px 16px calc(96px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; }
+  main { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 28px; margin: 8px 0 20px; }
+  h2 { font-size: 19px; margin: 0 0 12px; }
+  p { margin: 0 0 12px; color: #a3a8b6; }
+  section { background: #171a24; border-radius: 20px; padding: 16px; margin-bottom: 16px; }
+  [hidden] { display: none !important; }
+  input[type=text] { box-sizing: border-box; width: 100%; font: inherit; color: #fff; background: #0e1016;
+                     border: 1px solid #343949; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  #code { font-size: 32px; text-align: center; letter-spacing: .4em; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .gros { display: block; box-sizing: border-box; width: 100%; min-height: 48px; font-weight: 600; text-align: center;
+          background: #262a38; border: 2px solid #fff; border-radius: 999px; padding: 11px; }
+  button:active { opacity: .6; }
+  #fonds { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .image { display: block; width: 100%; aspect-ratio: 16 / 9; border: 3px solid transparent; border-radius: 14px;
+           background: #262a38; overflow: hidden; }
+  .image img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .choisi .image { border-color: #fff; }
+  .nom { font-size: 13px; color: #a3a8b6; margin-top: 4px; overflow: hidden; white-space: nowrap;
+         text-overflow: ellipsis; }
+  .supprimer { font-size: 13px; min-height: 32px; text-decoration: underline; }
+  #profils { display: flex; flex-wrap: wrap; gap: 14px; }
+  .profil { width: 68px; font-size: 13px; text-align: center; color: #a3a8b6; overflow: hidden; white-space: nowrap;
+            text-overflow: ellipsis; }
+  .rond { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 68px;
+          height: 68px; margin-bottom: 4px; border: 3px solid transparent; border-radius: 50%; font-size: 26px;
+          font-weight: 600; color: #fff; background: #262a38 center / cover; }
+  .courant { color: #fff; }
+  .courant .rond { border-color: #fff; }
+  #photo { margin-top: 12px; }
+  #supprimer-profil { display: block; margin: 12px auto 0; }
+  .choix { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-bottom: 12px; }
+  .choix input { width: 26px; height: 26px; margin: 0; accent-color: #fff; }
+  #intro .gros { margin-bottom: 12px; }
+  #message { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+             max-width: 488px; margin: 0 auto; background: #262a38; border-radius: 16px; padding: 14px 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ma TV</h1>
+
+  <section id="porte">
+    <h2><label for="code">Le code affiché sur la TV</label></h2>
+    <p>Sur la TV : Toutes les applis, Réglages de l'accueil, puis «&nbsp;Régler depuis un téléphone&nbsp;».</p>
+    <form id="entree">
+      <input id="code" type="text" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" required>
+      <button class="gros">Continuer</button>
+    </form>
+  </section>
+
+  <div id="tout" hidden>
+    <section>
+      <h2>Les profils</h2>
+      <p>Touche un profil : la TV passe dessus, et tu le modifies juste en dessous.</p>
+      <div id="profils"></div>
+    </section>
+    <section>
+      <h2><label for="prenom">Prénom du profil</label></h2>
+      <form id="nommer">
+        <input id="prenom" type="text" maxlength="20" autocomplete="given-name">
+        <button class="gros">Enregistrer</button>
+      </form>
+      <button type="button" class="gros" id="photo">Changer la photo</button>
+      <input id="fichier-photo" type="file" accept="image/*" hidden>
+      <button type="button" class="supprimer" id="supprimer-profil">Supprimer ce profil</button>
+    </section>
+    <section>
+      <h2>Tes fonds d'écran</h2>
+      <p>Touche un fond pour le mettre sur la TV. Garde la fenêtre du code ouverte sur la TV.</p>
+      <button type="button" class="gros" id="ajouter">Ajouter des photos ou des vidéos</button>
+      <input id="fichiers" type="file" accept="image/*,video/*" multiple hidden>
+      <div id="fonds"></div>
+    </section>
+    <section id="intro">
+      <h2>L'intro au démarrage</h2>
+      <p id="etat-intro"></p>
+      <label class="choix" id="ligne-intro">La jouer quand la TV s'allume <input id="jouer-intro" type="checkbox"></label>
+      <button type="button" class="gros" id="choisir-intro"></button>
+      <input id="fichier-intro" type="file" accept="video/*" hidden>
+      <button type="button" class="gros" id="voir-intro">La voir sur la TV</button>
+      <button type="button" class="supprimer" id="supprimer-intro">Supprimer l'intro</button>
+    </section>
+  </div>
+</main>
+<div id="message" role="status" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ERREURS = {
+  code: "Ce n'est pas le bon code.",
+  ferme: "Sur la TV, ferme la fenêtre du code (Retour), rouvre-la, puis tape le nouveau code.",
+  trop: "Fichier trop lourd.",
+  place: "Plus assez de place sur la TV.",
+  format: "La TV ne lit pas ce format.",
+  grande: "Vidéo trop grande pour la TV (4K ?) : il la faut en 1080p.",
+  incomplet: "Envoi interrompu, réessaie.",
+  prenom: "Écris un prénom.",
+  photo: "Photo illisible.",
+  intro: "Il n'y a pas d'intro sur la TV.",
+  dernier: "C'est le seul profil, on ne peut pas le supprimer.",
+};
+let code = sessionStorage.getItem('code') || '';
+let limites = {};
+let effacement;
+let actuel;
+let envoi = false;
+
+function dire(texte) {
+  $('message').textContent = texte;
+  $('message').hidden = !texte;
+  clearTimeout(effacement);
+  if (texte) effacement = setTimeout(() => dire(''), 6000);
+}
+
+/** La TV refuse le code : retour à la première page. */
+function sortir(erreur) {
+  code = '';
+  sessionStorage.removeItem('code');
+  $('porte').hidden = false;
+  $('tout').hidden = true;
+  $('code').value = '';
+  dire(ERREURS[erreur] || ERREURS.ferme);
+}
+
+async function tv(chemin, corps) {
+  const options = {headers: {'X-Code': code}};
+  if (corps) Object.assign(options, {method: 'POST', body: JSON.stringify(corps)});
+  const r = await fetch(chemin, options);
+  if (r.ok) return r;
+  const erreur = (await r.json()).erreur;
+  if (erreur === 'code' || erreur === 'ferme') sortir(erreur);
+  throw new Error(erreur);
+}
+
+/** Fait une action et dit ce qui n'a pas marché. */
+async function essayer(action) {
+  try {
+    await action();
+  } catch (e) {
+    dire(ERREURS[e.message] || "La TV ne répond pas. Même Wi-Fi ? Fenêtre du code ouverte ?");
+  }
+}
+
+async function entrer() {
+  await lireProfils();
+  sessionStorage.setItem('code', code);
+  $('porte').hidden = true;
+  $('tout').hidden = false;
+  dire('');
+  montrerIntro(await (await tv('/web/intro')).json());
+  await afficher();
+}
+
+/** La même intro pour tous les profils. */
+function montrerIntro(r) {
+  const la = r.intro.presente;
+  $('etat-intro').textContent = la ? 'Une vidéo est sur la TV. Elle est la même pour tous les profils.'
+      : "Pas d'intro : la TV démarre directement sur l'accueil. Choisis une vidéo courte, en 1080p au plus.";
+  $('jouer-intro').checked = r.intro.demarrage;
+  $('choisir-intro').textContent = la ? 'Changer la vidéo' : 'Choisir une vidéo';
+  for (const id of ['ligne-intro', 'voir-intro', 'supprimer-intro']) $(id).hidden = !la;
+}
+
+/** Un rond de profil (ou « + ») avec son nom dessous. */
+function pastille(nom, signe, couleur) {
+  const bouton = document.createElement('button');
+  bouton.type = 'button';
+  bouton.className = 'profil';
+  const rond = document.createElement('div');
+  rond.className = 'rond';
+  rond.textContent = signe;
+  if (couleur) rond.style.backgroundColor = couleur;
+  bouton.append(rond, nom);
+  return bouton;
+}
+
+/** Les ronds des profils, et le prénom de celui de la TV. */
+async function lireProfils() {
+  const r = await (await tv('/web/profils')).json();
+  actuel = r.profils.find(p => p.id === r.courant);
+  $('prenom').value = actuel.prenom;
+  $('supprimer-profil').hidden = r.profils.length < 2;
+  $('profils').replaceChildren();
+  const photos = [];
+  for (const p of r.profils) {
+    const bouton = pastille(p.prenom || 'Sans prénom', ([...p.prenom][0] || '?').toUpperCase(), p.couleur);
+    if (p === actuel) bouton.classList.add('courant');
+    bouton.onclick = () => changer(() => tv('/web/passer', {id: p.id}));
+    $('profils').append(bouton);
+    if (p.photo) photos.push([p.id, bouton.firstChild]);
+  }
+  if (r.profils.length < r.max) {
+    const nouveau = pastille('Nouveau', '+');
+    nouveau.onclick = () => {
+      const prenom = prompt('Prénom du nouveau profil ?');
+      if (prenom && prenom.trim()) changer(() => tv('/web/creer', {prenom}));
+    };
+    $('profils').append(nouveau);
+  }
+  for (const [id, rond] of photos) {
+    try {
+      rond.style.backgroundImage = 'url(' + URL.createObjectURL(await (await tv('/web/photo?id=' + id)).blob()) + ')';
+      rond.textContent = '';
+    } catch (e) {
+      // Pas de photo : l'initiale suffit.
+    }
+  }
+}
+
+/** Passer, créer, supprimer, puis tout relire. Pas pendant un envoi : les fichiers iraient au mauvais profil. */
+function changer(action) {
+  if (envoi) return dire("Attends la fin de l'envoi.");
+  return essayer(async () => {
+    dire('');
+    await action();
+    await lireProfils();
+    await afficher();
+  });
+}
+
+/** La photo de profil : un carré pris au centre, 512 px au plus, en JPEG (base64). */
+async function carre(fichier) {
+  const url = URL.createObjectURL(fichier);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const cote = Math.min(img.naturalWidth, img.naturalHeight);
+    const toile = document.createElement('canvas');
+    toile.width = toile.height = Math.min(512, cote);
+    toile.getContext('2d').drawImage(img, (img.naturalWidth - cote) / 2, (img.naturalHeight - cote) / 2, cote, cote,
+        0, 0, toile.width, toile.height);
+    return toile.toDataURL('image/jpeg', 0.88).split(',')[1];
+  } catch (e) {
+    throw new Error('photo');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function afficher() {
+  limites = await (await tv('/web/fonds')).json();
+  $('fonds').replaceChildren();
+  const vignettes = [];
+  for (const f of limites.fonds) {
+    const tuile = document.createElement('div');
+    tuile.className = f.nom === limites.choisi ? 'choisi' : '';
+    const image = document.createElement('button');
+    image.type = 'button';
+    image.className = 'image';
+    image.setAttribute('aria-label', 'Mettre ' + f.nom + ' sur la TV');
+    image.onclick = () => essayer(async () => {
+      await tv('/web/choisir', {nom: f.nom});
+      await afficher();
+    });
+    const img = document.createElement('img');
+    img.alt = '';
+    image.append(img);
+    const nom = document.createElement('div');
+    nom.className = 'nom';
+    nom.textContent = (f.video ? '▶ ' : '') + f.nom.replace(/\.[^.]*$/, '');
+    const supprimer = document.createElement('button');
+    supprimer.type = 'button';
+    supprimer.className = 'supprimer';
+    supprimer.textContent = 'Supprimer';
+    supprimer.onclick = () => confirm('Supprimer « ' + f.nom + ' » de la TV ?') && essayer(async () => {
+      await tv('/web/supprimer', {nom: f.nom});
+      await afficher();
+    });
+    tuile.append(image, nom, supprimer);
+    $('fonds').append(tuile);
+    vignettes.push([f.nom, img]);
+  }
+  // Une par une : la TV fabrique les vignettes lentement.
+  for (const [nom, img] of vignettes) {
+    if (!code || !img.isConnected) break;
+    try {
+      img.src = URL.createObjectURL(await (await tv('/web/vignette?nom=' + encodeURIComponent(nom))).blob());
+    } catch (e) {
+      // Pas de vignette : le nom suffit.
+    }
+  }
+}
+
+/** Une photo réduite juste assez pour couvrir 1920×1080, en JPEG ; null = envoyer le fichier tel quel. */
+async function reduire(fichier) {
+  if (!fichier.type.startsWith('image/') || fichier.type === 'image/gif') return null;
+  const url = URL.createObjectURL(fichier);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, Math.max(1920 / img.naturalWidth, 1080 / img.naturalHeight));
+    const toile = document.createElement('canvas');
+    toile.width = Math.round(img.naturalWidth * k);
+    toile.height = Math.round(img.naturalHeight * k);
+    toile.getContext('2d').drawImage(img, 0, 0, toile.width, toile.height);
+    return await new Promise(fini => toile.toBlob(fini, 'image/jpeg', 0.9));
+  } catch (e) {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Une vidéo plus grande que du 1080p, couchée ou debout. Taille illisible ici : la TV décidera. */
+async function tropGrande(fichier) {
+  const url = URL.createObjectURL(fichier);
+  const v = document.createElement('video');
+  try {
+    await new Promise(fini => {
+      v.onloadedmetadata = v.onerror = fini;
+      setTimeout(fini, 5000);
+      v.preload = 'metadata';
+      v.src = url;
+      v.load();
+    });
+    return Math.max(v.videoWidth, v.videoHeight) > 1920 || Math.min(v.videoWidth, v.videoHeight) > 1088;
+  } finally {
+    v.removeAttribute('src');
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Le nom sur la TV : celui du fichier, sauf les noms d'appareil photo (« IMG_1234 » → « Photo du 14 décembre »). */
+function nomSurTv(fichier, extension) {
+  let base = fichier.name.replace(/\.[^.]*$/, '');
+  if (/^(image$|img[_-]?\d|vid[_-]?\d|trim\.|\d{6}|[0-9a-f]{8}-[0-9a-f]{4}-)/i.test(base)) {
+    base = (fichier.type.startsWith('video/') ? 'Vidéo' : 'Photo') + ' du '
+        + new Date().toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'});
+  }
+  return base + '.' + extension;
+}
+
+function envoyer(contenu, chemin, nom, suivi) {
+  return new Promise((fini, echec) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', chemin + '?nom=' + encodeURIComponent(nom));
+    x.setRequestHeader('X-Code', code);
+    x.upload.onprogress = e => e.lengthComputable && dire(suivi + ' ' + Math.round(100 * e.loaded / e.total) + ' %');
+    x.onload = () => {
+      if (x.status === 200) return fini();
+      let erreur = '';
+      try { erreur = JSON.parse(x.responseText).erreur; } catch (e) { /* réponse illisible */ }
+      if (x.status === 403) sortir(erreur);
+      echec(new Error(erreur));
+    };
+    x.onerror = () => echec(new Error('incomplet'));
+    x.send(contenu);
+  });
+}
+
+async function ajouter(fichiers) {
+  let rates = 0, dernier = '';
+  for (let i = 0; i < fichiers.length && code; i++) {
+    const fichier = fichiers[i];
+    const suivi = 'Envoi ' + (i + 1) + ' sur ' + fichiers.length + '…';
+    try {
+      dire(suivi);
+      const photo = await reduire(fichier);
+      const contenu = photo || fichier;
+      const nom = nomSurTv(fichier, photo ? 'jpg' : fichier.name.split('.').pop().toLowerCase());
+      // Le code est vérifié avant d'envoyer un gros fichier pour rien.
+      await tv('/web/profils');
+      const video = fichier.type.startsWith('video/');
+      const max = video ? limites.videoMax : limites.imageMax;
+      if (contenu.size > max) throw new Error('trop');
+      if (limites.libre - contenu.size < (video ? limites.reserve : limites.reserveImage)) throw new Error('place');
+      if (video && await tropGrande(fichier)) throw new Error('grande');
+      await envoyer(contenu, '/web/envoyer', nom, suivi);
+      await afficher();
+    } catch (e) {
+      rates++;
+      dernier = ERREURS[e.message] || "La TV ne répond pas.";
+    }
+  }
+  if (code) dire(rates ? rates + ' fichier(s) pas envoyé(s). ' + dernier : 'Envoyé sur la TV.');
+}
+
+$('entree').onsubmit = e => {
+  e.preventDefault();
+  code = $('code').value;
+  essayer(entrer);
+};
+$('nommer').onsubmit = e => {
+  e.preventDefault();
+  essayer(async () => {
+    await tv('/web/prenom', {id: actuel.id, prenom: $('prenom').value});
+    await lireProfils();
+    dire('Prénom enregistré.');
+  });
+};
+$('ajouter').onclick = () => envoi ? dire("Attends la fin de l'envoi.") : $('fichiers').click();
+$('fichiers').onchange = async () => {
+  envoi = true;
+  await ajouter([...$('fichiers').files]);
+  envoi = false;
+  $('fichiers').value = '';
+};
+$('choisir-intro').onclick = () => envoi ? dire("Attends la fin de l'envoi.") : $('fichier-intro').click();
+$('fichier-intro').onchange = async () => {
+  const fichier = $('fichier-intro').files[0];
+  $('fichier-intro').value = '';
+  if (!fichier) return;
+  envoi = true;
+  await essayer(async () => {
+    dire('Envoi…');
+    // Relu avant l'envoi : le code est vérifié, et la place libre est à jour (la nouvelle intro remplace l'ancienne).
+    const r = await (await tv('/web/intro')).json();
+    if (fichier.size > r.introMax) throw new Error('trop');
+    if (r.libre + (r.intro.taille || 0) - fichier.size < r.reserve) throw new Error('place');
+    if (await tropGrande(fichier)) throw new Error('grande');
+    await envoyer(fichier, '/web/intro/envoyer', fichier.name, 'Envoi…');
+    montrerIntro(await (await tv('/web/intro')).json());
+    dire('Nouvelle intro sur la TV.');
+  });
+  envoi = false;
+};
+$('jouer-intro').onchange = () => essayer(async () => {
+  const oui = $('jouer-intro').checked;
+  $('jouer-intro').checked = !oui; // Coché seulement une fois enregistré sur la TV.
+  montrerIntro(await (await tv('/web/intro', {intro: oui})).json());
+});
+$('voir-intro').onclick = () => essayer(async () => {
+  const r = await (await tv('/web/intro/voir', {})).json();
+  dire(r.message || "L'intro se joue sur la TV.");
+});
+$('supprimer-intro').onclick = () => confirm("Supprimer l'intro de la TV ?") && essayer(async () => {
+  montrerIntro(await (await tv('/web/intro/supprimer', {})).json());
+  dire('Intro supprimée.');
+});
+$('photo').onclick = () => $('fichier-photo').click();
+$('fichier-photo').onchange = () => {
+  const fichier = $('fichier-photo').files[0];
+  const id = actuel.id;
+  $('fichier-photo').value = '';
+  if (fichier) essayer(async () => {
+    await tv('/web/photo', {id, photo: await carre(fichier)});
+    await lireProfils();
+    dire('Photo enregistrée.');
+  });
+};
+$('supprimer-profil').onclick = () => confirm('Supprimer le profil « ' + (actuel.prenom || 'sans prénom')
+    + ' » ? Sa photo et ses fonds seront effacés de la TV.')
+    && changer(() => tv('/web/profil/supprimer', {id: actuel.id}));
+if (code) essayer(entrer);
+</script>
+</body>
+</html>
