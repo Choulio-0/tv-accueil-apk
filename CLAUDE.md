@@ -43,7 +43,7 @@ Tout est dans `app/src/main/java/io/github/choulio0/tvaccueil/`.
 | Écran d'accueil, place des éléments | `MainActivity`, `Echelle` |
 | Bonjour, heure, date | `Textes` |
 | Météo | `Meteo` (lit l'appli Weather) |
-| Dock | `VueDock` ; applis par défaut : `Applis` |
+| Dock et ses trois affichages | `VueDock` ; applis par défaut : `Applis` |
 | Menu en restant appuyé sur OK | `MenuAppli` |
 | Toutes les applis | `VueBibliotheque` |
 | Rangée du haut | `VueHaut`, `BoutonsHaut` (boutons retirés) |

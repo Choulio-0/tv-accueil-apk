@@ -66,6 +66,14 @@ Il n'y a pas d'intro au départ : c'est à toi d'en ajouter une. Elle est la mê
 - Reste appuyé sur **OK** sur une appli du dock : **Déplacer**, **Retirer du dock**, **Infos de l'appli**. Pour déplacer : gauche/droite, OK pour poser, Retour pour annuler.
 - Dans Toutes les applis, reste appuyé sur OK : **Ajouter au dock**.
 
+### Changer l'affichage de l'accueil
+
+**Réglages de l'accueil** → **Affichage de l'accueil**, puis gauche/droite. Seules les applis du bas changent, et ça vaut pour toute la TV :
+
+- **Classique** : la rangée de départ, l'appli choisie deux fois plus grande.
+- **Style Apple TV** : des cartes larges dans une barre, le nom dessous.
+- **Horizon** : les applis posées sur une courbe. Celle choisie reste au milieu, et la courbe tourne en boucle.
+
 ### La rangée du haut (flèche du haut depuis le dock)
 
 | Bouton | Ce qu'il fait |
