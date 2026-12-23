@@ -16,7 +16,7 @@ Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français s
 4. Tu as un iPhone ou un téléphone Android ? Est-il sur le même Wi-Fi que la TV ?
 5. As-tu déjà une appli pour envoyer des commandes à la TV, comme atvTools ?
 6. Veux-tu aussi Nuvio ?
-7. Veux-tu enlever les suggestions et les applis inutiles de la TV (étape 5) ? Dis-lui que cette étape n'a pas encore été testée sur une vraie TV et qu'elle peut la sauter. Montre-lui d'abord la liste de ce qui est coupé et demande si elle se sert de Google Play Films ou de Play Jeux.
+7. Veux-tu enlever les suggestions et les applis inutiles de la TV (étape 5) ? Dis-lui que la liste a été vérifiée sur une vraie Hisense 2K ATV4, mais que le bloc lui-même n'a été essayé que sur une TV simulée, et qu'elle peut sauter cette étape. Montre-lui d'abord la liste de ce qui est coupé et demande si elle se sert de Google Play Films ou de Play Jeux.
 
 **Ensuite :**
 
@@ -62,7 +62,7 @@ Le modèle et la version d'Android sont dans Paramètres → **À propos**.
 
 | TV | Ce qui change |
 |---|---|
-| **Hisense HiSmart 2K ATV4** (Android 11) | La TV la plus essayée. Le ménage (étape 5) coupe en plus le mode démo magasin et les applis « partenaires ». Fonds vidéo : 1080p au maximum, une vidéo 4K donne un écran noir. |
+| **Hisense HiSmart 2K ATV4** (Android 11) | La TV la plus essayée. Le ménage (étape 5) coupe en plus le mode démo magasin et les applis « partenaires ». Fonds vidéo : 1080p au maximum, une vidéo 4K est refusée. |
 | **Xiaomi Mi TV Stick** (MiTV-AESP0, Android 9) | Pas de `curl`. Pas d'entrées HDMI, donc le bouton Sources est vide. Le ménage coupe en plus les statistiques et les chaînes Xiaomi. La touche Accueil garde l'ancien accueil après l'étape 3 : fais l'étape 3 bis, qui le désactive. |
 | **Google TV** (l'accueil a des onglets et de grandes suggestions) | La touche Accueil peut continuer à ouvrir l'accueil Google, même après l'étape 3. TV Accueil reste alors dans la liste des applis. N'essaie pas de forcer en coupant l'accueil Google ou l'assistant de configuration : la TV peut redémarrer en boucle ou perdre le Wi-Fi. |
 | **Autres Android TV** (TCL, Sony, Philips…) | Pas essayées. Le ménage coupe seulement ce qui est commun à toutes, pas les applis de la marque. |
@@ -133,7 +133,7 @@ pm enable --user 0 com.google.android.tvlauncher
 
 ## Étape 5 : enlever les trucs inutiles (si tu veux)
 
-> **Pas encore testée sur une vraie TV.** Elle a seulement été essayée sur une TV simulée. Tu peux la sauter : le reste du guide marche sans elle. Si quelque chose ne va plus après, colle le bloc de « Tout remettre ».
+> **En partie vérifiée.** Sur une vraie Hisense 2K ATV4 (Android 11), onze applis de cette liste sont coupées et la TV marche bien. Elles y avaient été coupées autrement : ce bloc et « Tout remettre » n'ont été essayés que sur une TV simulée. Sur les autres modèles, rien n'est vérifié. Tu peux sauter cette étape : le reste du guide marche sans elle. Si quelque chose ne va plus après, colle le bloc de « Tout remettre ».
 
 Ce bloc coupe des applis cachées de la TV. Rien n'est supprimé, tout peut être remis. Colle-le **en une seule fois** :
 
