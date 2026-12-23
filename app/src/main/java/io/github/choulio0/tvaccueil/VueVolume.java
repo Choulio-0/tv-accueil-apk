@@ -145,6 +145,10 @@ final class VueVolume extends VueAnimee implements Volume.Affichage {
             c.drawRoundRect(r.left, r.bottom - hauteurRemplie, r.right, r.bottom, rayon, rayon, remplissage);
             c.restoreToCount(sauve);
         }
+        if (Habillage.surAccueil) {
+            r.set(x, haut, x + l, haut + h);
+            Habillage.panneau(c, r, l / 2f, t, false);
+        }
 
         if (bouge) postInvalidateOnAnimation();
         else arreter();

@@ -15,6 +15,10 @@ final class Textes {
      */
     static String salutation(int heure, String prenom) {
         String s = heure >= 6 && heure < 18 ? "Bonjour" : heure >= 18 ? "Bonsoir" : "Bonne nuit";
+        return avecPrenom(s, prenom);
+    }
+
+    static String avecPrenom(String s, String prenom) {
         return prenom == null || prenom.isEmpty() ? s : s + ", " + prenom;
     }
 

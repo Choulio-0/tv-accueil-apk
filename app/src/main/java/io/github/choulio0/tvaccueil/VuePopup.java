@@ -114,12 +114,14 @@ abstract class VuePopup extends VueAnimee {
         }
         float r = Echelle.px(32);
         c.drawRoundRect(panneau, r, r, fond);
+        Habillage.panneau(c, panneau, r, 1, true);
         c.clipRect(panneau);
         bouge |= dessinerContenu(c, dt);
         c.restoreToCount(sauve);
 
         if (bouge) postInvalidateOnAnimation();
         else arreter();
+        clignoter(animationsReduites);
     }
 
     // ---------------------------------------------------------------- aides de dessin communes

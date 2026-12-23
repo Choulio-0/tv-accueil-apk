@@ -237,6 +237,8 @@ final class VueHaut extends VueAnimee {
 
         if (bouge) postInvalidateOnAnimation();
         else arreter();
+        // Rangée fermée : rien ne clignote ici.
+        clignoter(animationsReduites || !ouverte);
     }
 
     private void dessinerEtat(Canvas c, Ombre.Cuite cuite, float cx, float cy, float cote) {
@@ -258,6 +260,7 @@ final class VueHaut extends VueAnimee {
         bordBarre.setColor(Color.argb(Math.round(0.14f * a), 255, 255, 255));
         float d = Echelle.px(0.75f);
         c.drawRoundRect(r.left + d, r.top + d, r.right - d, r.bottom - d, h / 2f - d, h / 2f - d, bordBarre);
+        Habillage.panneau(c, r, h / 2f, a / 255f, true);
 
         int sauve = c.save();
         c.clipRect(gauche, 0, getWidth(), getHeight());
@@ -277,12 +280,18 @@ final class VueHaut extends VueAnimee {
             bord.setColor(Color.argb(Math.round(f * a), 255, 255, 255));
             c.drawRoundRect(r.left + ep / 2f, r.top + ep / 2f, r.right - ep / 2f, r.bottom - ep / 2f,
                     rr - ep / 2f, rr - ep / 2f, bord);
+            Habillage.bord(c, r, rr, f * t);
         }
         for (int i = 0; i < N; i++) if (!retires[i]) dessinerIcone(c, i, t, cy, a);
         c.restoreToCount(sauve);
 
         for (int i = 0; i < N; i++) {
             float f = Math.max(0, Math.min(1, focusR[i].valeur));
+            if (f > 0.04f) {
+                float demi = Echelle.px(CASE_FOCUS) / 2f, cx = centreX(i) + resistance.valeur * f;
+                r.set(cx - demi, cy - demi, cx + demi, cy + demi);
+                Habillage.coiffer(c, r, f * t);
+            }
             if (f > 0.04f && t > 0.5f) dessinerNom(c, i, f * f * t, centreX(i) + resistance.valeur * f, cy + h / 2f);
         }
     }

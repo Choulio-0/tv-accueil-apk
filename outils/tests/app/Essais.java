@@ -140,9 +140,37 @@ public final class Essais {
         egal(attendu, Liens.normaliser(Uri.parse(origine)).toString());
     }
 
+    private static long le(int annee, int mois, int jour, int heure, int minute) {
+        return new java.util.GregorianCalendar(annee, mois - 1, jour, heure, minute).getTimeInMillis();
+    }
+
+    /** Noël les 24 et 25, Nouvel An du 31 à 6 h au 1er à midi, cette année seulement. */
+    private static void fetes() {
+        egal(Fete.AUCUNE, Fete.auCalendrier(le(2026, 12, 23, 23, 59)));
+        egal(Fete.NOEL, Fete.auCalendrier(le(2026, 12, 24, 0, 0)));
+        egal(Fete.NOEL, Fete.auCalendrier(le(2026, 12, 25, 23, 59)));
+        egal(Fete.AUCUNE, Fete.auCalendrier(le(2026, 12, 26, 0, 0)));
+        egal(Fete.AUCUNE, Fete.auCalendrier(le(2026, 12, 31, 5, 59)));
+        egal(Fete.NOUVEL_AN, Fete.auCalendrier(le(2026, 12, 31, 6, 0)));
+        egal(Fete.NOUVEL_AN, Fete.auCalendrier(le(2027, 1, 1, 11, 59)));
+        egal(Fete.AUCUNE, Fete.auCalendrier(le(2027, 1, 1, 12, 0)));
+        egal(Fete.AUCUNE, Fete.auCalendrier(le(2027, 12, 24, 12, 0)));
+
+        egal("Bon réveillon", Fete.voeu(Fete.NOEL, le(2026, 12, 24, 20, 0)));
+        egal("Joyeux Noël", Fete.voeu(Fete.NOEL, le(2026, 12, 25, 0, 0)));
+        egal("Bon réveillon", Fete.voeu(Fete.NOUVEL_AN, le(2026, 12, 31, 23, 59)));
+        egal("Bonne année 2027", Fete.voeu(Fete.NOUVEL_AN, le(2027, 1, 1, 0, 0)));
+        egal("  ·  2027 dans 5 h 08", Fete.attente(Fete.NOUVEL_AN, le(2026, 12, 31, 18, 52)));
+        egal("  ·  2027 dans 1 h", Fete.attente(Fete.NOUVEL_AN, le(2026, 12, 31, 23, 0)));
+        egal("  ·  2027 dans 1 min", Fete.attente(Fete.NOUVEL_AN, le(2026, 12, 31, 23, 59)));
+        egal("", Fete.attente(Fete.NOUVEL_AN, le(2027, 1, 1, 0, 0)));
+        egal("", Fete.attente(Fete.NOEL, le(2026, 12, 24, 12, 0)));
+    }
+
     public static void main(String[] args) throws Exception {
         rangeeDuHaut();
         horizon();
+        fetes();
         File racine = Files.createTempDirectory("essais").toFile();
         menage(racine);
         serveur(racine);

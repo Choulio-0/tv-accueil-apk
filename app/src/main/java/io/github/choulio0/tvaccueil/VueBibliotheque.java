@@ -227,5 +227,6 @@ final class VueBibliotheque extends VueAnimee {
 
         if (bouge) postInvalidateOnAnimation();
         else arreter();
+        clignoter(animationsReduites);
     }
 }

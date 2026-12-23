@@ -40,6 +40,9 @@ final class VueDock extends VueAnimee {
         void iconeManquante(Appli a);
 
         void banniereManquante(Appli a, int largeur, int hauteur, float rayon);
+
+        /** Le focus vient d'arriver sur une autre tuile (sa place dans la vue). */
+        void focusArrive(Rect tuile);
     }
 
     private final List<Appli> applis = new ArrayList<>();
@@ -163,6 +166,7 @@ final class VueDock extends VueAnimee {
         focus = suivant;
         tailles.get(focus).cible = 1;
         defilement.cible = cibleDefilement();
+        if (ecouteur != null) ecouteur.focusArrive(rectFocus());
         lancer();
     }
 
@@ -317,6 +321,7 @@ final class VueDock extends VueAnimee {
         c.restore();
         if (bouge) postInvalidateOnAnimation();
         else arreter();
+        clignoter(animationsReduites);
     }
 
     private void dessinerRangee(Canvas c) {
@@ -340,6 +345,7 @@ final class VueDock extends VueAnimee {
                 if (i == focus && leveR.valeur > 0.01f) dessinerFleches(c, r, Math.min(1, leveR.valeur));
                 float rayon = Dessin.mix(Echelle.px(RAYON), Echelle.px(RAYON_FOCUS), t);
                 Dessin.tuile(c, a, r, rayon, Math.max(0, Math.min(1, t)), fond, bord, ombre, grille);
+                Habillage.coiffer(c, r, t);
                 if (t > 0.04f) dessinerNom(c, a, r, Math.min(1, t));
             }
             x += cote + ecart;
@@ -426,6 +432,8 @@ final class VueDock extends VueAnimee {
         bord.setStrokeWidth(epaisseur);
         bord.setColor(android.graphics.Color.argb(Math.round(Dessin.mix(0.14f, 1f, t) * 255), 255, 255, 255));
         c.drawRoundRect(r.left + d, r.top + d, r.right - d, r.bottom - d, rayon - d, rayon - d, bord);
+        Habillage.tuile(c, r, rayon, t, a.nom.hashCode());
+        Habillage.coiffer(c, r, t);
     }
 
     /** Pas d'image large : l'icône (ou la grille de « Toutes les applis ») au milieu de la carte r. */
@@ -491,6 +499,7 @@ final class VueDock extends VueAnimee {
             if (i == focus && leveR.valeur > 0.01f) dessinerFleches(c, r, Math.min(1, leveR.valeur));
             float coins = Dessin.mix(Echelle.px(RAYON), Echelle.px(RAYON_FOCUS), t) * k;
             Dessin.tuile(c, a, r, coins, Math.max(0, Math.min(1, t)), fond, bord, ombre, grille);
+            Habillage.coiffer(c, r, t);
             if (t > 0.04f) dessinerNom(c, a, r, Math.min(1, t));
             c.restore();
         }
@@ -498,7 +507,8 @@ final class VueDock extends VueAnimee {
 
     /** Le nom au-dessus de la tuile en focus (28 px, semi-gras, 16 px d'écart), qui apparaît en fondu. */
     private void dessinerNom(Canvas c, Appli a, RectF tuile, float t) {
-        ecrireNom(c, a, tuile.centerX(), tuile.top - Echelle.px(ECART_NOM) - nom.descent(), t);
+        ecrireNom(c, a, tuile.centerX(), tuile.top - Habillage.chapeau(tuile.width()) - Echelle.px(ECART_NOM)
+                - nom.descent(), t);
     }
 
     private void ecrireNom(Canvas c, Appli a, float milieu, float y, float t) {

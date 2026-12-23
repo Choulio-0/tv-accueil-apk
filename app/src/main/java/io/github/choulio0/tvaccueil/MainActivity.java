@@ -50,11 +50,16 @@ public final class MainActivity extends Activity {
     private final Handler principal = new Handler(Looper.getMainLooper());
 
     private Typeface normal, semiGras;
-    private TextView salut, heure, date, temperature;
+    private TextView salut, date, temperature;
+    private TexteOmbre heure;
     private View trait;
     private VueIcone iconeMeteo;
     private VueHaut haut;
     private VueDock dock;
+    /** La neige, le traîneau, les feux d'artifice : seulement pendant les fêtes. */
+    private VueFete decor;
+    /** Le même, devant « Toutes les applis » (un seul des deux tourne à la fois). */
+    private VueFete decorApplis;
     private VueBibliotheque bibliotheque;
     private PopupWifi popupWifi;
     private PopupFonds popupFonds;
@@ -217,6 +222,9 @@ public final class MainActivity extends Activity {
         image.setId(R.id.image_fond);
         racine.addView(image, new FrameLayout.LayoutParams(-1, -1));
 
+        decor = new VueFete(this, normal, semiGras);
+        racine.addView(decor, new FrameLayout.LayoutParams(-1, -1));
+
         // En haut à gauche : salutation, heure + météo, date.
         colonne = new LinearLayout(this);
         colonne.setOrientation(LinearLayout.VERTICAL);
@@ -230,6 +238,7 @@ public final class MainActivity extends Activity {
         ligne.setGravity(Gravity.CENTER_VERTICAL);
         sansCoupe(ligne);
         heure = new TexteOmbre(this, semiGras, 128);
+        heure.coiffe = true;
         heure.setLetterSpacing(-0.03f);
         heure.setFontFeatureSettings("tnum");
         ligne.addView(heure);
@@ -282,6 +291,12 @@ public final class MainActivity extends Activity {
             public void banniereManquante(Appli a, int largeur, int hauteur, float rayon) {
                 icones.demanderBanniere(a, largeur, hauteur, rayon, MainActivity.this::redessiner);
             }
+
+            @Override
+            public void focusArrive(Rect tuile) {
+                tuile.offset(dock.getLeft(), dock.getTop());
+                decor.secouer(tuile);
+            }
         });
         racine.addView(dock, new FrameLayout.LayoutParams(-1, Echelle.ipx(560), Gravity.BOTTOM));
 
@@ -295,10 +310,13 @@ public final class MainActivity extends Activity {
 
             @Override
             public void fermee() {
-                // Rien.
+                decor.setPause(false);
+                decorApplis.demarrer(Fete.AUCUNE, false);
             }
         });
         racine.addView(bibliotheque, new FrameLayout.LayoutParams(-1, -1));
+        decorApplis = new VueFete(this, normal, semiGras);
+        racine.addView(decorApplis, new FrameLayout.LayoutParams(-1, -1));
 
         // Les popups, tout en haut.
         popupWifi = new PopupWifi(this, normal, semiGras);
@@ -420,6 +438,13 @@ public final class MainActivity extends Activity {
             @Override
             public void affichageChange() {
                 appliquerAffichage();
+            }
+
+            @Override
+            public void fetesChangees() {
+                majHeure();
+                // En essai, minuit passe sans que l'horloge de la TV le dise.
+                principal.postDelayed(MainActivity.this::majHeure, Fete.MINUIT_ESSAI + 100);
             }
 
             @Override
@@ -546,6 +571,7 @@ public final class MainActivity extends Activity {
     protected void onStart() {
         super.onStart();
         demarree = true;
+        Habillage.surAccueil = true;
         appliquerAnimations();
         relancerVeille();
         if (Profils.version() != versionVue) profilChange();
@@ -577,6 +603,10 @@ public final class MainActivity extends Activity {
         } catch (IllegalArgumentException ignore) {
             // Pas inscrit.
         }
+        decor.arreterDecor();
+        decorApplis.arreterDecor();
+        Habillage.surAccueil = false;
+        Fete.essayer(Fete.AUCUNE);
         fond.arreter();
         meteo.arreter();
         reseau.arreter();
@@ -664,6 +694,7 @@ public final class MainActivity extends Activity {
         qui.animationsReduites = reduites;
         for (VuePopup p : popups) p.animationsReduites = reduites;
         vueVolume.animationsReduites = reduites;
+        majHeure();
     }
 
     /** L'affichage du dock et la taille de ses icônes (redessinées si la taille change, pour rester nettes). */
@@ -739,9 +770,20 @@ public final class MainActivity extends Activity {
 
     private void majHeure() {
         Calendar c = Calendar.getInstance();
-        salut.setText(Textes.salutation(c.get(Calendar.HOUR_OF_DAY), prenom));
+        long t = c.getTimeInMillis();
+        int fete = Fete.active(this);
+        salut.setText(fete == Fete.AUCUNE ? Textes.salutation(c.get(Calendar.HOUR_OF_DAY), prenom)
+                : Textes.avecPrenom(Fete.voeu(fete, t), prenom));
         heure.setText(Textes.heure(c));
-        date.setText(Textes.date(c));
+        date.setText(Textes.date(c) + Fete.attente(fete, t));
+        if (!demarree) return;
+        boolean reduites = Reglages.animationsReduites(this);
+        Habillage.fete = fete;
+        decor.demarrer(fete, reduites);
+        if (bibliotheque.estOuverte()) decorApplis.demarrer(fete, reduites);
+        // Tout reprend son habit, et recommence à clignoter quand on revient sur l'accueil.
+        for (View v : new View[]{heure, dock, haut, bibliotheque, qui, vueVolume}) v.invalidate();
+        if (popup != null) popup.invalidate();
     }
 
     private void afficherMeteo(String texte, int icone) {
@@ -805,6 +847,8 @@ public final class MainActivity extends Activity {
         if (a == null) return;
         if (a.toutes) {
             bibliotheque.ouvrir();
+            decor.setPause(true);
+            majHeure();
             return;
         }
         if (a.reglages) {
@@ -921,7 +965,7 @@ public final class MainActivity extends Activity {
         Rect r = dock.rectFocus();
         r.offset(dock.getLeft(), dock.getTop());
         // Au-dessus du nom de l'appli (28 px, 16 px d'écart).
-        float ecart = Echelle.px((16 + 28 * 1.3f) * dock.zoom() + 14);
+        float ecart = Echelle.px((16 + 28 * 1.3f) * dock.zoom() + 14) + Habillage.chapeau(r.height());
         menu.preparer(new String[]{"Déplacer", "Retirer du dock", "Infos de l'appli"}, r, ecart, i -> {
             if (i == 0) {
                 dock.commencerDeplacement();
