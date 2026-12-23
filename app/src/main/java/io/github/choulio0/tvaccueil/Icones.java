@@ -30,11 +30,17 @@ final class Icones {
         return t;
     });
     private final Handler principal = new Handler(Looper.getMainLooper());
-    private final int taille;
+    private volatile int taille;
 
     Icones(Context ctx) {
         // La plus grande taille d'affichage : la tuile du dock en focus (224 px).
-        this(ctx, Math.max(64, Echelle.ipx(224)));
+        this(ctx, 0);
+        setZoom(1f);
+    }
+
+    /** Grandes icônes : les prochaines sont dessinées plus grandes, pour rester nettes. */
+    void setZoom(float zoom) {
+        taille = Math.max(64, Echelle.ipx(224 * zoom));
     }
 
     private Icones(Context ctx, int taille) {

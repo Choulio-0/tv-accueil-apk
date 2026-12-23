@@ -12,7 +12,8 @@ import android.provider.Settings;
  */
 final class Reglages {
     private static final String PREFS = "reglages", ANIMATIONS = "animations_reduites", QUI = "qui_allumage",
-            DIAPORAMA = "diaporama", INTRO = "intro_demarrage", HAUT_RETIRES = "haut_retires", AFFICHAGE = "affichage";
+            DIAPORAMA = "diaporama", INTRO = "intro_demarrage", HAUT_RETIRES = "haut_retires", AFFICHAGE = "affichage",
+            GRANDES_ICONES = "grandes_icones";
     /** Les délais proposés avant l'écran de veille (minutes) et la durée de chaque fond dans le diaporama (s). */
     static final int[] VEILLE_MINUTES = {2, 5, 10, 15, 30, 60};
     static final int[] DIAPORAMA_SECONDES = {10, 20, 30, 60};
@@ -79,6 +80,15 @@ final class Reglages {
 
     static void setAffichage(Context c, int affichage) {
         prefs(c).edit().putInt(AFFICHAGE, affichage).apply();
+    }
+
+    /** Les applis en bas de l'accueil en plus grand, dans les trois affichages. */
+    static boolean grandesIcones(Context c) {
+        return prefs(c).getBoolean(GRANDES_ICONES, false);
+    }
+
+    static void setGrandesIcones(Context c, boolean oui) {
+        prefs(c).edit().putBoolean(GRANDES_ICONES, oui).apply();
     }
 
     /** Combien de secondes chaque fond reste dans le diaporama de l'écran de veille. */

@@ -271,7 +271,7 @@ public final class MainActivity extends Activity {
 
         // Le dock, toujours visible.
         dock = new VueDock(this, semiGras);
-        dock.setAffichage(Reglages.affichage(this));
+        appliquerAffichage();
         dock.setEcouteur(new VueDock.Ecouteur() {
             @Override
             public void iconeManquante(Appli a) {
@@ -283,7 +283,7 @@ public final class MainActivity extends Activity {
                 icones.demanderBanniere(a, largeur, hauteur, rayon, MainActivity.this::redessiner);
             }
         });
-        racine.addView(dock, new FrameLayout.LayoutParams(-1, Echelle.ipx(440), Gravity.BOTTOM));
+        racine.addView(dock, new FrameLayout.LayoutParams(-1, Echelle.ipx(560), Gravity.BOTTOM));
 
         // La bibliothèque, par-dessus.
         bibliotheque = new VueBibliotheque(this, normal, semiGras);
@@ -419,7 +419,7 @@ public final class MainActivity extends Activity {
         popupReglages.setActions(new PopupReglages.Actions() {
             @Override
             public void affichageChange() {
-                dock.setAffichage(Reglages.affichage(MainActivity.this));
+                appliquerAffichage();
             }
 
             @Override
@@ -664,6 +664,16 @@ public final class MainActivity extends Activity {
         qui.animationsReduites = reduites;
         for (VuePopup p : popups) p.animationsReduites = reduites;
         vueVolume.animationsReduites = reduites;
+    }
+
+    /** L'affichage du dock et la taille de ses icônes (redessinées si la taille change, pour rester nettes). */
+    private void appliquerAffichage() {
+        float zoom = Reglages.grandesIcones(this) ? VueDock.GRAND : 1f;
+        if (zoom != dock.zoom()) {
+            icones.setZoom(zoom);
+            for (Appli a : toutes) a.oublierIcone();
+        }
+        dock.setAffichage(Reglages.affichage(this), zoom);
     }
 
     // ---------------------------------------------------------------- profils
@@ -911,7 +921,7 @@ public final class MainActivity extends Activity {
         Rect r = dock.rectFocus();
         r.offset(dock.getLeft(), dock.getTop());
         // Au-dessus du nom de l'appli (28 px, 16 px d'écart).
-        float ecart = Echelle.px(16 + 28 * 1.3f + 14);
+        float ecart = Echelle.px((16 + 28 * 1.3f) * dock.zoom() + 14);
         menu.preparer(new String[]{"Déplacer", "Retirer du dock", "Infos de l'appli"}, r, ecart, i -> {
             if (i == 0) {
                 dock.commencerDeplacement();

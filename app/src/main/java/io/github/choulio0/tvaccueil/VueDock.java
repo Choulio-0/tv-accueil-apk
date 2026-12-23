@@ -64,6 +64,9 @@ final class VueDock extends VueAnimee {
 
     private final Paint image = new Paint(Paint.FILTER_BITMAP_FLAG);
     private int affichage = CLASSIQUE;
+    /** Grandes icônes : tout le dock est dessiné plus grand (les marges de l'écran ne changent pas). */
+    static final float GRAND = 1.25f;
+    private float zoom = 1f;
 
     boolean animationsReduites;
     private Ecouteur ecouteur;
@@ -79,9 +82,27 @@ final class VueDock extends VueAnimee {
         ecouteur = e;
     }
 
-    void setAffichage(int a) {
-        if (a == affichage) return;
+    /** La taille de la vue et la marge des côtés, avant l'agrandissement. */
+    private float largeur() {
+        return getWidth() / zoom;
+    }
+
+    private float hauteur() {
+        return getHeight() / zoom;
+    }
+
+    private float cote() {
+        return Echelle.px(MARGE_COTE) / zoom;
+    }
+
+    float zoom() {
+        return zoom;
+    }
+
+    void setAffichage(int a, float z) {
+        if (a == affichage && z == zoom) return;
         affichage = a;
+        zoom = z;
         // Les images larges ne servent qu'à l'étagère : on rend leur mémoire.
         if (a != ETAGERE) for (Appli p : applis) p.oublierBanniere();
         defilement.fixer(0);
@@ -229,14 +250,19 @@ final class VueDock extends VueAnimee {
         if (applis.isEmpty()) return new Rect();
         if (affichage != CLASSIQUE) {
             if (affichage == ETAGERE) placerCarte(focus);
-            else placerSurCourbe(focus, getWidth() / 2f, 1f);
-            return new Rect(Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom));
+            else placerSurCourbe(focus, largeur() / 2f, 1f);
+            return aLEcran(r.left, r.top, r.right, r.bottom);
         }
-        float x = Echelle.px(MARGE_COTE) - defilement.valeur - resistance.valeur;
+        float x = cote() - defilement.valeur - resistance.valeur;
         for (int i = 0; i < focus; i++) x += taille(i) + Echelle.px(ECART);
         float t = taille(focus);
-        float bas = getHeight() - Echelle.px(MARGE_BAS);
-        return new Rect(Math.round(x), Math.round(bas - t), Math.round(x + t), Math.round(bas));
+        float bas = hauteur() - Echelle.px(MARGE_BAS) / zoom;
+        return aLEcran(x, bas - t, x + t, bas);
+    }
+
+    private Rect aLEcran(float gauche, float haut, float droite, float bas) {
+        return new Rect(Math.round(gauche * zoom), Math.round(haut * zoom), Math.round(droite * zoom),
+                Math.round(bas * zoom));
     }
 
     private float taille(int i) {
@@ -246,7 +272,7 @@ final class VueDock extends VueAnimee {
     /** Le défilement qu'il faut pour voir la tuile en focus une fois à sa taille finale. */
     private float cibleDefilement() {
         if (applis.isEmpty() || getWidth() == 0) return 0;
-        float vue = getWidth() - 2 * Echelle.px(MARGE_COTE);
+        float vue = largeur() - 2 * cote();
         float petit = Echelle.px(TUILE), grand = Echelle.px(TUILE_FOCUS), ecart = Echelle.px(ECART);
         if (affichage == HORIZON) return focus * (petit + ecart) + (actif ? grand : petit) / 2f;
         if (affichage == ETAGERE) {
@@ -283,18 +309,21 @@ final class VueDock extends VueAnimee {
         bouge |= leveR.avancer(dt, animationsReduites);
         bouge |= presse.avancer(dt, animationsReduites);
 
+        c.save();
+        c.scale(zoom, zoom);
         if (affichage == ETAGERE) dessinerEtagere(c);
         else if (affichage == HORIZON) dessinerHorizon(c);
         else dessinerRangee(c);
+        c.restore();
         if (bouge) postInvalidateOnAnimation();
         else arreter();
     }
 
     private void dessinerRangee(Canvas c) {
-        float bas = getHeight() - Echelle.px(MARGE_BAS);
-        float x = Echelle.px(MARGE_COTE) - defilement.valeur - resistance.valeur;
+        float bas = hauteur() - Echelle.px(MARGE_BAS) / zoom;
+        float x = cote() - defilement.valeur - resistance.valeur;
         float ecart = Echelle.px(ECART);
-        int largeur = getWidth();
+        float largeur = largeur();
 
         for (int i = 0; i < applis.size(); i++) {
             Appli a = applis.get(i);
@@ -321,14 +350,14 @@ final class VueDock extends VueAnimee {
 
     private float largeurEtagere() {
         float cartes = applis.size() * Echelle.px(CARTE + CARTE_ECART) - Echelle.px(CARTE_ECART);
-        return Math.min(getWidth() - 2 * Echelle.px(ETAGERE_COTE), cartes + 2 * Echelle.px(ETAGERE_MARGE));
+        return Math.min(largeur() - 2 * Echelle.px(ETAGERE_COTE), cartes + 2 * Echelle.px(ETAGERE_MARGE));
     }
 
     /** Met dans r la carte i : elle grandit sur place, ses voisines ne bougent pas. */
     private void placerCarte(int i) {
-        float x = (getWidth() - largeurEtagere()) / 2f + Echelle.px(ETAGERE_MARGE) + i * Echelle.px(CARTE + CARTE_ECART)
+        float x = (largeur() - largeurEtagere()) / 2f + Echelle.px(ETAGERE_MARGE) + i * Echelle.px(CARTE + CARTE_ECART)
                 + Echelle.px(CARTE) / 2f - defilement.valeur - resistance.valeur;
-        float y = getHeight() - Echelle.px(ETAGERE_BAS + ETAGERE_HAUTEUR / 2f);
+        float y = hauteur() - Echelle.px(ETAGERE_BAS + ETAGERE_HAUTEUR / 2f);
         float k = Dessin.mix(1f, CARTE_FOCUS, tailles.get(i).valeur);
         if (i == focus) {
             k *= echellePresse();
@@ -340,8 +369,8 @@ final class VueDock extends VueAnimee {
 
     private void dessinerEtagere(Canvas c) {
         if (applis.isEmpty()) return;
-        float largeur = largeurEtagere(), gauche = (getWidth() - largeur) / 2f;
-        float bas = getHeight() - Echelle.px(ETAGERE_BAS), rayon = Echelle.px(ETAGERE_RAYON);
+        float largeur = largeurEtagere(), gauche = (largeur() - largeur) / 2f;
+        float bas = hauteur() - Echelle.px(ETAGERE_BAS), rayon = Echelle.px(ETAGERE_RAYON);
         r.set(gauche, bas - Echelle.px(ETAGERE_HAUTEUR), gauche + largeur, bas);
         fond.setColor(android.graphics.Color.argb(150, 44, 48, 60));
         c.drawRoundRect(r, rayon, rayon, fond);
@@ -351,7 +380,7 @@ final class VueDock extends VueAnimee {
 
         // Les cartes disparaissent au bout de l'étagère, mais celle qu'on soulève peut dépasser en haut.
         c.save();
-        c.clipRect(gauche, 0, gauche + largeur, getHeight());
+        c.clipRect(gauche, 0, gauche + largeur, hauteur());
         for (int i = 0; i < applis.size(); i++) {
             if (i != focus) dessinerCarte(c, i);
         }
@@ -369,7 +398,7 @@ final class VueDock extends VueAnimee {
 
     private void dessinerCarte(Canvas c, int i) {
         placerCarte(i);
-        if (r.right < 0 || r.left > getWidth()) return;
+        if (r.right < 0 || r.left > largeur()) return;
         Appli a = applis.get(i);
         float t = Math.max(0, Math.min(1, tailles.get(i).valeur));
         float k = r.width() / Echelle.px(CARTE), rayon = Echelle.px(CARTE_RAYON) * k;
@@ -387,8 +416,8 @@ final class VueDock extends VueAnimee {
         } else {
             if (!a.speciale() && ecouteur != null) {
                 // La taille de la carte en focus : l'image n'est jamais agrandie.
-                if (!a.sansBanniere) ecouteur.banniereManquante(a, Echelle.ipx(CARTE * CARTE_FOCUS),
-                        Echelle.ipx(CARTE_H * CARTE_FOCUS), Echelle.px(CARTE_RAYON * CARTE_FOCUS));
+                if (!a.sansBanniere) ecouteur.banniereManquante(a, Echelle.ipx(CARTE * CARTE_FOCUS * zoom),
+                        Echelle.ipx(CARTE_H * CARTE_FOCUS * zoom), Echelle.px(CARTE_RAYON * CARTE_FOCUS * zoom));
                 else if (a.icone == null) ecouteur.iconeManquante(a);
             }
             dessinerIcone(c, a);
@@ -425,7 +454,7 @@ final class VueDock extends VueAnimee {
     /** Met dans r la tuile i, posée debout au sommet de la courbe ; x = son milieu, k = son échelle. */
     private void placerSurCourbe(int i, float x, float k) {
         float cote = taille(i) * k;
-        float bas = getHeight() - Echelle.px(SOMMET);
+        float bas = hauteur() - Echelle.px(SOMMET);
         if (i == focus) bas -= Math.max(0, leveR.valeur) * Echelle.px(LEVE);
         r.set(x - cote / 2f, bas - cote, x + cote / 2f, bas);
         if (i == focus) {
@@ -436,8 +465,8 @@ final class VueDock extends VueAnimee {
 
     private void dessinerHorizon(Canvas c) {
         if (applis.isEmpty()) return;
-        float milieu = getWidth() / 2f, rayon = Echelle.px(COURBE);
-        float centre = getHeight() - Echelle.px(SOMMET) + rayon;
+        float milieu = largeur() / 2f, rayon = Echelle.px(COURBE);
+        float centre = hauteur() - Echelle.px(SOMMET) + rayon;
         bord.setStrokeWidth(Echelle.px(2));
         bord.setColor(android.graphics.Color.argb(90, 255, 255, 255));
         c.drawCircle(milieu, centre, rayon - Echelle.px(SOUS_TUILES), bord);
@@ -477,7 +506,7 @@ final class VueDock extends VueAnimee {
         CharSequence texte = TextUtils.ellipsize(a.nom, nom, max, TextUtils.TruncateAt.END);
         float w = nom.measureText(texte, 0, texte.length());
         float x = milieu - w / 2f;
-        x = Math.max(Echelle.px(MARGE_COTE) * 0.5f, Math.min(x, getWidth() - Echelle.px(MARGE_COTE) * 0.5f - w));
+        x = Math.max(cote() * 0.5f, Math.min(x, largeur() - cote() * 0.5f - w));
         float opacite = t * t;
         nom.setAlpha(Math.round(255 * opacite));
         // Deux passages : ombre large puis serrée. Elles s'effacent avec le texte.

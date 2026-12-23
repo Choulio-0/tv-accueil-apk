@@ -10,14 +10,14 @@ import android.text.TextPaint;
 import android.view.KeyEvent;
 
 /**
- * « Réglages de l'accueil » : affichage des applis en bas (‹ ›), animations réduites (oui/non), voir l'écran de
- * veille et l'intro, ajuster la barre de volume et combien de temps elle reste affichée (‹ ›), régler depuis un téléphone, appareils connectés,
- * mettre à jour l'accueil.
+ * « Réglages de l'accueil » : affichage des applis en bas et taille de leurs icônes (‹ ›), animations réduites
+ * (oui/non), voir l'écran de veille et l'intro, ajuster la barre de volume et combien de temps elle
+ * reste affichée (‹ ›), régler depuis un téléphone, appareils connectés, mettre à jour l'accueil.
  * Dessous, l'état de la barre de volume et de l'écran de veille de la TV (tous deux activés par tvac).
  */
 final class PopupReglages extends VuePopup {
     interface Actions {
-        /** Un autre affichage est choisi : on le voit tout de suite derrière la fenêtre. */
+        /** Un autre affichage ou une autre taille est choisi : on le voit tout de suite derrière la fenêtre. */
         void affichageChange();
 
         void animationsChangees();
@@ -36,17 +36,17 @@ final class PopupReglages extends VuePopup {
         void appareils();
     }
 
-    private static final float LARGEUR = 860, MARGE = 44, LIGNE = 68, ECART = 10;
+    private static final float LARGEUR = 860, MARGE = 44, LIGNE = 62, ECART = 8;
 
     private final TextPaint titre, ligne, valeur, petit;
     private final Paint fondLigne = Dessin.remplissage();
-    private static final String[] NOMS = {"Affichage de l'accueil", "Animations réduites", "Voir l'écran de veille",
-            "Voir l'intro", "Ajuster la barre de volume", "La barre de volume reste", "Régler depuis un téléphone",
-            "Appareils connectés", "Mettre à jour l'accueil"};
-    private static final int AFFICHAGE = 0, DUREE = 5;
+    private static final String[] NOMS = {"Affichage de l'accueil", "Taille des icônes", "Animations réduites",
+            "Voir l'écran de veille", "Voir l'intro", "Ajuster la barre de volume", "La barre de volume reste",
+            "Régler depuis un téléphone", "Appareils connectés", "Mettre à jour l'accueil"};
+    private static final int AFFICHAGE = 0, TAILLE = 1, DUREE = 6;
     private final Ressort[] focusR = {new Ressort(1, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f),
             new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f),
-            new Ressort(0, 0.001f), new Ressort(0, 0.001f)};
+            new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f)};
     private final RectF r = new RectF();
     private int focus;
     private Actions actions;
@@ -112,6 +112,7 @@ final class PopupReglages extends VuePopup {
         y += Echelle.px(40 * 1.3f + 32);
 
         String[] valeurs = {"‹  " + VueDock.AFFICHAGES[Reglages.affichage(getContext())] + "  ›",
+                "‹  " + (Reglages.grandesIcones(getContext()) ? "Grandes" : "Normales") + "  ›",
                 texteAnimations(), "", "", "",
                 "‹  " + Reglages.texteDuree(Reglages.dureeVolume(getContext())) + "  ›", "", "",
                 Maj.texte(getContext())};
@@ -149,6 +150,12 @@ final class PopupReglages extends VuePopup {
         lancer();
     }
 
+    private void changerTaille() {
+        Reglages.setGrandesIcones(getContext(), !Reglages.grandesIcones(getContext()));
+        if (actions != null) actions.affichageChange();
+        lancer();
+    }
+
     @Override
     boolean touche(KeyEvent e) {
         int code = e.getKeyCode();
@@ -167,6 +174,7 @@ final class PopupReglages extends VuePopup {
         }
         if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) {
             if (appui && focus == AFFICHAGE) changerAffichage(code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+            if (appui && focus == TAILLE && e.getRepeatCount() == 0) changerTaille();
             // Durée de la barre : ‹ › par 50 ms (250 ms quand on garde la touche enfoncée).
             if (appui && focus == DUREE) {
                 int pas = e.getRepeatCount() > 4 ? 250 : 50;
@@ -182,21 +190,23 @@ final class PopupReglages extends VuePopup {
             if (appui && e.getRepeatCount() == 0 && actions != null) {
                 if (focus == AFFICHAGE) {
                     changerAffichage(1);
-                } else if (focus == 1) {
+                } else if (focus == TAILLE) {
+                    changerTaille();
+                } else if (focus == 2) {
                     Reglages.setAnimationsReduites(getContext(), !Reglages.choixAnimationsReduites(getContext()));
                     actions.animationsChangees();
                     lancer();
-                } else if (focus == 2) {
-                    actions.voirVeille();
                 } else if (focus == 3) {
-                    actions.voirIntro();
+                    actions.voirVeille();
                 } else if (focus == 4) {
+                    actions.voirIntro();
+                } else if (focus == 5) {
                     actions.ajusterVolume();
-                } else if (focus == 6) {
-                    actions.telephone();
                 } else if (focus == 7) {
-                    actions.appareils();
+                    actions.telephone();
                 } else if (focus == 8) {
+                    actions.appareils();
+                } else if (focus == 9) {
                     Maj.lancer(getContext());
                 }
             }
