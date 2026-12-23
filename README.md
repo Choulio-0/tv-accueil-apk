@@ -317,6 +317,8 @@ Android refuse d'installer ta version par-dessus l'autre, car la signature n'est
 
 Dis à ton Claude : « Récupère les nouveautés de Choulio-0/tv-accueil-apk sans perdre mes changements. »
 
+Il lit d'abord [le journal des nouveautés](NOUVEAUTES.md), te dit ce qui a changé depuis ta version, puis te demande avant de le mettre.
+
 ### Revenir à la version d'ici
 
 Désinstalle comme ci-dessus, puis refais l'étape 3 sans rien changer.
