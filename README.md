@@ -81,6 +81,8 @@ Il n'y a pas d'intro au départ : c'est à toi d'en ajouter une. Elle est la mê
 | Casque | Par où sort le son ; connecter ou déconnecter un casque Bluetooth déjà jumelé |
 | Wi-Fi | Réseau, signal, adresse, vitesse ; changer de réseau |
 
+Un bouton ne te sert pas ? Reste appuyé sur **OK** dessus : **Retirer de la rangée**. Pour le remettre, reste appuyé sur OK sur n'importe quel bouton : **Boutons retirés**, puis choisis-le. C'est le même choix pour tous les profils. Le bouton Paramètres ne se retire pas.
+
 ### Les fonds d'écran
 
 Photos, GIF et vidéos (en boucle, sans le son).

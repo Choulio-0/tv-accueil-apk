@@ -46,7 +46,7 @@ Tout est dans `app/src/main/java/io/github/choulio0/tvaccueil/`.
 | Dock | `VueDock` ; applis par défaut : `Applis` |
 | Menu en restant appuyé sur OK | `MenuAppli` |
 | Toutes les applis | `VueBibliotheque` |
-| Rangée du haut | `VueHaut` |
+| Rangée du haut | `VueHaut`, `BoutonsHaut` (boutons retirés) |
 | Popups | `VuePopup`, `PopupListe` (base), puis `PopupWifi`, `PopupSources`, `PopupParametres`, `PopupCasque`, `PopupDistance`, `PopupFonds`, `PopupLiens` |
 | Réglages de l'accueil | `PopupReglages`, `Reglages` (valeurs par défaut) |
 | Fonds d'écran | `Fonds` (fichiers), `Fond` (affichage) |
