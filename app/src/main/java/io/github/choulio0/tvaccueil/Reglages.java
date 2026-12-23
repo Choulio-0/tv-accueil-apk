@@ -12,7 +12,7 @@ import android.provider.Settings;
  */
 final class Reglages {
     private static final String PREFS = "reglages", ANIMATIONS = "animations_reduites", QUI = "qui_allumage",
-            DIAPORAMA = "diaporama", INTRO = "intro_demarrage", HAUT_RETIRES = "haut_retires";
+            DIAPORAMA = "diaporama", INTRO = "intro_demarrage", HAUT_RETIRES = "haut_retires", AFFICHAGE = "affichage";
     /** Les délais proposés avant l'écran de veille (minutes) et la durée de chaque fond dans le diaporama (s). */
     static final int[] VEILLE_MINUTES = {2, 5, 10, 15, 30, 60};
     static final int[] DIAPORAMA_SECONDES = {10, 20, 30, 60};
@@ -69,6 +69,16 @@ final class Reglages {
 
     static void setBoutonsRetires(Context c, boolean[] retires) {
         prefs(c).edit().putStringSet(HAUT_RETIRES, BoutonsHaut.cles(retires)).apply();
+    }
+
+    /** Comment les applis sont rangées en bas de l'accueil : VueDock.CLASSIQUE, ETAGERE ou HORIZON. */
+    static int affichage(Context c) {
+        int v = prefs(c).getInt(AFFICHAGE, VueDock.CLASSIQUE);
+        return v < 0 || v >= VueDock.AFFICHAGES.length ? VueDock.CLASSIQUE : v;
+    }
+
+    static void setAffichage(Context c, int affichage) {
+        prefs(c).edit().putInt(AFFICHAGE, affichage).apply();
     }
 
     /** Combien de secondes chaque fond reste dans le diaporama de l'écran de veille. */

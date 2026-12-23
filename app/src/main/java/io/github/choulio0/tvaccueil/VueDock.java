@@ -16,6 +16,8 @@ import java.util.List;
  * Le dock en bas : une rangée qui défile. Le focus passe d'appli en appli tout de suite ; la tuile en focus
  * grandit (112 → 224 px) avec un ressort, l'ancienne rétrécit. La rangée ne glisse que quand le focus
  * arrive au bord. Une petite résistance quand on pousse au bout.
+ * Deux autres affichages au choix (Réglages de l'accueil) : une étagère de cartes larges, façon Apple TV, et
+ * « Horizon », où les applis sont posées sur une courbe et tournent en boucle, celle en focus toujours au milieu.
  */
 final class VueDock extends VueAnimee {
     private static final float TUILE = 112, TUILE_FOCUS = 224, ECART = 28;
@@ -23,8 +25,21 @@ final class VueDock extends VueAnimee {
     private static final float MARGE_COTE = 96, MARGE_BAS = 54;
     private static final float NOM = 28, ECART_NOM = 16;
 
+    static final int CLASSIQUE = 0, ETAGERE = 1, HORIZON = 2;
+    /** Leurs noms dans les réglages, dans l'ordre des constantes. */
+    static final String[] AFFICHAGES = {"Classique", "Style Apple TV", "Horizon"};
+
+    /** L'étagère : des cartes 16:9 dans une barre ; celle en focus grandit sur place, son nom sous la barre. */
+    private static final float CARTE = 240, CARTE_H = 135, CARTE_ECART = 36, CARTE_RAYON = 20, CARTE_FOCUS = 1.16f;
+    private static final float ETAGERE_COTE = 72, ETAGERE_MARGE = 36, ETAGERE_HAUTEUR = 199, ETAGERE_RAYON = 44;
+    private static final float ETAGERE_BAS = 106;
+    /** L'horizon : le rayon de la courbe, et la hauteur de son sommet au-dessus du bas de l'écran. */
+    private static final float COURBE = 2600, SOMMET = 130, SOUS_TUILES = 18;
+
     interface Ecouteur {
         void iconeManquante(Appli a);
+
+        void banniereManquante(Appli a, int largeur, int hauteur, float rayon);
     }
 
     private final List<Appli> applis = new ArrayList<>();
@@ -45,7 +60,10 @@ final class VueDock extends VueAnimee {
     private final Paint bord = Dessin.trait();
     private final Paint grille = Dessin.peintureGrille();
     private final TextPaint nom;
-    private final RectF r = new RectF();
+    private final RectF r = new RectF(), carre = new RectF();
+
+    private final Paint image = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private int affichage = CLASSIQUE;
 
     boolean animationsReduites;
     private Ecouteur ecouteur;
@@ -59,6 +77,16 @@ final class VueDock extends VueAnimee {
 
     void setEcouteur(Ecouteur e) {
         ecouteur = e;
+    }
+
+    void setAffichage(int a) {
+        if (a == affichage) return;
+        affichage = a;
+        // Les images larges ne servent qu'à l'étagère : on rend leur mémoire.
+        if (a != ETAGERE) for (Appli p : applis) p.oublierBanniere();
+        defilement.fixer(0);
+        defilement.fixer(cibleDefilement());
+        invalidate();
     }
 
     /** Remplace les applis du dock en gardant, si possible, l'appli qui avait le focus. */
@@ -88,6 +116,7 @@ final class VueDock extends VueAnimee {
         if (a == actif) return;
         actif = a;
         if (focus < tailles.size()) tailles.get(focus).cible = a ? 1 : 0;
+        if (affichage == HORIZON) defilement.cible = cibleDefilement();
         lancer();
     }
 
@@ -98,6 +127,11 @@ final class VueDock extends VueAnimee {
     /** Déplace le focus de sens (-1 ou +1). Au bout : petite résistance. */
     void deplacer(int sens) {
         int suivant = focus + sens;
+        if (affichage == HORIZON && applis.size() > 1 && (suivant < 0 || suivant >= applis.size())) {
+            // La boucle : on ajoute un tour, ce qui ne change rien à l'écran, et la courbe continue de tourner.
+            defilement.valeur -= sens * tour();
+            suivant = sens < 0 ? applis.size() - 1 : 0;
+        }
         if (suivant < 0 || suivant >= applis.size()) {
             resistance.vitesse += Echelle.px(900) * sens;
             resistance.cible = 0;
@@ -153,6 +187,8 @@ final class VueDock extends VueAnimee {
         java.util.Collections.swap(applis, focus, j);
         java.util.Collections.swap(tailles, focus, j);
         focus = j;
+        // La tuile soulevée reste au milieu, c'est sa voisine qui passe de l'autre côté.
+        if (affichage == HORIZON) defilement.valeur += sens * Echelle.px(TUILE + ECART);
         defilement.cible = cibleDefilement();
         lancer();
     }
@@ -191,6 +227,11 @@ final class VueDock extends VueAnimee {
     /** Le rectangle de la tuile en focus, en coordonnées de la vue (pour l'animation d'ouverture). */
     Rect rectFocus() {
         if (applis.isEmpty()) return new Rect();
+        if (affichage != CLASSIQUE) {
+            if (affichage == ETAGERE) placerCarte(focus);
+            else placerSurCourbe(focus, getWidth() / 2f, 1f);
+            return new Rect(Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom));
+        }
         float x = Echelle.px(MARGE_COTE) - defilement.valeur - resistance.valeur;
         for (int i = 0; i < focus; i++) x += taille(i) + Echelle.px(ECART);
         float t = taille(focus);
@@ -207,6 +248,12 @@ final class VueDock extends VueAnimee {
         if (applis.isEmpty() || getWidth() == 0) return 0;
         float vue = getWidth() - 2 * Echelle.px(MARGE_COTE);
         float petit = Echelle.px(TUILE), grand = Echelle.px(TUILE_FOCUS), ecart = Echelle.px(ECART);
+        if (affichage == HORIZON) return focus * (petit + ecart) + (actif ? grand : petit) / 2f;
+        if (affichage == ETAGERE) {
+            vue = largeurEtagere() - 2 * Echelle.px(ETAGERE_MARGE);
+            petit = grand = Echelle.px(CARTE);
+            ecart = Echelle.px(CARTE_ECART);
+        }
         float gauche = focus * (petit + ecart);
         float droite = gauche + grand;
         float total = (applis.size() - 1) * (petit + ecart) + grand;
@@ -236,6 +283,14 @@ final class VueDock extends VueAnimee {
         bouge |= leveR.avancer(dt, animationsReduites);
         bouge |= presse.avancer(dt, animationsReduites);
 
+        if (affichage == ETAGERE) dessinerEtagere(c);
+        else if (affichage == HORIZON) dessinerHorizon(c);
+        else dessinerRangee(c);
+        if (bouge) postInvalidateOnAnimation();
+        else arreter();
+    }
+
+    private void dessinerRangee(Canvas c) {
         float bas = getHeight() - Echelle.px(MARGE_BAS);
         float x = Echelle.px(MARGE_COTE) - defilement.valeur - resistance.valeur;
         float ecart = Echelle.px(ECART);
@@ -260,18 +315,169 @@ final class VueDock extends VueAnimee {
             }
             x += cote + ecart;
         }
-        if (bouge) postInvalidateOnAnimation();
-        else arreter();
+    }
+
+    // ---------------------------------------------------------------- l'étagère (style Apple TV)
+
+    private float largeurEtagere() {
+        float cartes = applis.size() * Echelle.px(CARTE + CARTE_ECART) - Echelle.px(CARTE_ECART);
+        return Math.min(getWidth() - 2 * Echelle.px(ETAGERE_COTE), cartes + 2 * Echelle.px(ETAGERE_MARGE));
+    }
+
+    /** Met dans r la carte i : elle grandit sur place, ses voisines ne bougent pas. */
+    private void placerCarte(int i) {
+        float x = (getWidth() - largeurEtagere()) / 2f + Echelle.px(ETAGERE_MARGE) + i * Echelle.px(CARTE + CARTE_ECART)
+                + Echelle.px(CARTE) / 2f - defilement.valeur - resistance.valeur;
+        float y = getHeight() - Echelle.px(ETAGERE_BAS + ETAGERE_HAUTEUR / 2f);
+        float k = Dessin.mix(1f, CARTE_FOCUS, tailles.get(i).valeur);
+        if (i == focus) {
+            k *= echellePresse();
+            y -= Math.max(0, leveR.valeur) * Echelle.px(LEVE);
+        }
+        float l = Echelle.px(CARTE) * k / 2f, h = Echelle.px(CARTE_H) * k / 2f;
+        r.set(x - l, y - h, x + l, y + h);
+    }
+
+    private void dessinerEtagere(Canvas c) {
+        if (applis.isEmpty()) return;
+        float largeur = largeurEtagere(), gauche = (getWidth() - largeur) / 2f;
+        float bas = getHeight() - Echelle.px(ETAGERE_BAS), rayon = Echelle.px(ETAGERE_RAYON);
+        r.set(gauche, bas - Echelle.px(ETAGERE_HAUTEUR), gauche + largeur, bas);
+        fond.setColor(android.graphics.Color.argb(150, 44, 48, 60));
+        c.drawRoundRect(r, rayon, rayon, fond);
+        bord.setStrokeWidth(Echelle.px(1.5f));
+        bord.setColor(android.graphics.Color.argb(36, 255, 255, 255));
+        c.drawRoundRect(r, rayon, rayon, bord);
+
+        // Les cartes disparaissent au bout de l'étagère, mais celle qu'on soulève peut dépasser en haut.
+        c.save();
+        c.clipRect(gauche, 0, gauche + largeur, getHeight());
+        for (int i = 0; i < applis.size(); i++) {
+            if (i != focus) dessinerCarte(c, i);
+        }
+        dessinerCarte(c, focus);
+        if (leveR.valeur > 0.01f) dessinerFleches(c, r, Math.min(1, leveR.valeur));
+        c.restore();
+
+        for (int i = 0; i < applis.size(); i++) {
+            float t = tailles.get(i).valeur;
+            if (t <= 0.04f) continue;
+            placerCarte(i);
+            ecrireNom(c, applis.get(i), r.centerX(), bas + Echelle.px(ECART_NOM) - nom.ascent(), Math.min(1, t));
+        }
+    }
+
+    private void dessinerCarte(Canvas c, int i) {
+        placerCarte(i);
+        if (r.right < 0 || r.left > getWidth()) return;
+        Appli a = applis.get(i);
+        float t = Math.max(0, Math.min(1, tailles.get(i).valeur));
+        float k = r.width() / Echelle.px(CARTE), rayon = Echelle.px(CARTE_RAYON) * k;
+        if (t > 0.01f) {
+            ombre.setColor(android.graphics.Color.argb(Math.round(200 * t), 10, 12, 18));
+            ombre.setShadowLayer(Echelle.px(30) * t + 0.01f, 0, Echelle.px(12) * t,
+                    android.graphics.Color.argb(Math.round(130 * t), 0, 0, 0));
+            c.drawRoundRect(r, rayon, rayon, ombre);
+        }
+        fond.setColor(android.graphics.Color.rgb(30, 33, 43));
+        c.drawRoundRect(r, rayon, rayon, fond);
+        android.graphics.Bitmap b = a.banniere;
+        if (b != null) {
+            c.drawBitmap(b, null, r, image);
+        } else {
+            if (!a.speciale() && ecouteur != null) {
+                // La taille de la carte en focus : l'image n'est jamais agrandie.
+                if (!a.sansBanniere) ecouteur.banniereManquante(a, Echelle.ipx(CARTE * CARTE_FOCUS),
+                        Echelle.ipx(CARTE_H * CARTE_FOCUS), Echelle.px(CARTE_RAYON * CARTE_FOCUS));
+                else if (a.icone == null) ecouteur.iconeManquante(a);
+            }
+            dessinerIcone(c, a);
+        }
+        float epaisseur = Echelle.px(Dessin.mix(1.5f, 4, t)), d = epaisseur / 2f;
+        bord.setStrokeWidth(epaisseur);
+        bord.setColor(android.graphics.Color.argb(Math.round(Dessin.mix(0.14f, 1f, t) * 255), 255, 255, 255));
+        c.drawRoundRect(r.left + d, r.top + d, r.right - d, r.bottom - d, rayon - d, rayon - d, bord);
+    }
+
+    /** Pas d'image large : l'icône (ou la grille de « Toutes les applis ») au milieu de la carte r. */
+    private void dessinerIcone(Canvas c, Appli a) {
+        float cote = r.height() * (a.toutes ? 1f : 0.66f);
+        carre.set(r.centerX() - cote / 2f, r.centerY() - cote / 2f, r.centerX() + cote / 2f, r.centerY() + cote / 2f);
+        if (a.toutes) {
+            Dessin.dessinerGrille(c, carre, grille);
+            return;
+        }
+        Paint p = a.peinture();
+        if (p == null) return;
+        a.placer(carre.left, carre.top, cote);
+        c.drawRoundRect(carre, cote * 0.22f, cote * 0.22f, p);
+    }
+
+    // ---------------------------------------------------------------- l'horizon
+
+    /** La longueur de la boucle : toutes les tuiles et leurs écarts. */
+    private float tour() {
+        float total = 0;
+        for (int i = 0; i < applis.size(); i++) total += taille(i) + Echelle.px(ECART);
+        return total;
+    }
+
+    /** Met dans r la tuile i, posée debout au sommet de la courbe ; x = son milieu, k = son échelle. */
+    private void placerSurCourbe(int i, float x, float k) {
+        float cote = taille(i) * k;
+        float bas = getHeight() - Echelle.px(SOMMET);
+        if (i == focus) bas -= Math.max(0, leveR.valeur) * Echelle.px(LEVE);
+        r.set(x - cote / 2f, bas - cote, x + cote / 2f, bas);
+        if (i == focus) {
+            float creux = cote * (1f - echellePresse()) / 2f;
+            r.inset(creux, creux);
+        }
+    }
+
+    private void dessinerHorizon(Canvas c) {
+        if (applis.isEmpty()) return;
+        float milieu = getWidth() / 2f, rayon = Echelle.px(COURBE);
+        float centre = getHeight() - Echelle.px(SOMMET) + rayon;
+        bord.setStrokeWidth(Echelle.px(2));
+        bord.setColor(android.graphics.Color.argb(90, 255, 255, 255));
+        c.drawCircle(milieu, centre, rayon - Echelle.px(SOUS_TUILES), bord);
+
+        float ecart = Echelle.px(ECART), tour = tour(), demiPas = Echelle.px(TUILE + ECART) / 2f;
+        // Nombre pair : la tuile d'en face serait à cheval sur les deux bouts ; elle va à droite.
+        float decal = applis.size() % 2 == 0 ? demiPas : 0;
+        float debut = 0;
+        for (int i = 0; i < applis.size(); i++) {
+            float cote = taille(i);
+            float s = Dessin.surAnneau(debut + cote / 2f - defilement.valeur, tour, decal);
+            debut += cote + ecart;
+            // Au bout de la boucle, une tuile rapetisse d'un côté et revient de l'autre.
+            float k = Math.min(1f, (tour / 2f - Math.abs(s - decal)) / demiPas);
+            if (k <= 0.01f || Math.abs(s) > milieu + 2 * cote) continue;
+            Appli a = applis.get(i);
+            if (a.icone == null && !a.speciale() && ecouteur != null) ecouteur.iconeManquante(a);
+            float t = tailles.get(i).valeur;
+            c.save();
+            c.rotate((float) Math.toDegrees((s - resistance.valeur) / rayon), milieu, centre);
+            placerSurCourbe(i, milieu, k);
+            if (i == focus && leveR.valeur > 0.01f) dessinerFleches(c, r, Math.min(1, leveR.valeur));
+            float coins = Dessin.mix(Echelle.px(RAYON), Echelle.px(RAYON_FOCUS), t) * k;
+            Dessin.tuile(c, a, r, coins, Math.max(0, Math.min(1, t)), fond, bord, ombre, grille);
+            if (t > 0.04f) dessinerNom(c, a, r, Math.min(1, t));
+            c.restore();
+        }
     }
 
     /** Le nom au-dessus de la tuile en focus (28 px, semi-gras, 16 px d'écart), qui apparaît en fondu. */
     private void dessinerNom(Canvas c, Appli a, RectF tuile, float t) {
+        ecrireNom(c, a, tuile.centerX(), tuile.top - Echelle.px(ECART_NOM) - nom.descent(), t);
+    }
+
+    private void ecrireNom(Canvas c, Appli a, float milieu, float y, float t) {
         float max = Echelle.px(560);
         CharSequence texte = TextUtils.ellipsize(a.nom, nom, max, TextUtils.TruncateAt.END);
         float w = nom.measureText(texte, 0, texte.length());
-        float x = tuile.centerX() - w / 2f;
+        float x = milieu - w / 2f;
         x = Math.max(Echelle.px(MARGE_COTE) * 0.5f, Math.min(x, getWidth() - Echelle.px(MARGE_COTE) * 0.5f - w));
-        float y = tuile.top - Echelle.px(ECART_NOM) - nom.descent();
         float opacite = t * t;
         nom.setAlpha(Math.round(255 * opacite));
         // Deux passages : ombre large puis serrée. Elles s'effacent avec le texte.

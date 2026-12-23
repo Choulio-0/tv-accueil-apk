@@ -28,6 +28,12 @@ final class Appli {
     /** Vrai quand l'icône n'a pas pu être lue : on ne réessaie pas à chaque image. */
     volatile boolean echec;
 
+    /** L'image large de l'appli, coins déjà arrondis (affichage « Style Apple TV » seulement ; null = pas prête). */
+    volatile Bitmap banniere;
+    volatile boolean banniereEnCours;
+    /** Vrai quand l'appli n'a pas d'image large : on montre son icône. */
+    volatile boolean sansBanniere;
+
     private Paint peinture;
     private BitmapShader shader;
     private Bitmap pourShader;
@@ -99,7 +105,13 @@ final class Appli {
         shader.setLocalMatrix(matrice);
     }
 
+    void oublierBanniere() {
+        banniere = null;
+        sansBanniere = false;
+    }
+
     void oublierIcone() {
+        oublierBanniere();
         icone = null;
         echec = false;
         pourShader = null;

@@ -4,8 +4,11 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Shader;
 import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
@@ -85,6 +88,43 @@ final class Icones {
                 prete.run();
             });
         });
+    }
+
+    /** Pareil pour l'image large (bannière Android TV), dessinée aux coins arrondis dans largeur × hauteur. */
+    void demanderBanniere(Appli a, int largeur, int hauteur, float rayon, Runnable prete) {
+        if (a.speciale() || a.banniere != null || a.banniereEnCours || a.sansBanniere) return;
+        a.banniereEnCours = true;
+        fil.execute(() -> {
+            Bitmap b = null;
+            try {
+                Drawable d = a.info.loadBanner(ctx.getPackageManager());
+                if (d != null) {
+                    b = Bitmap.createBitmap(largeur, hauteur, Bitmap.Config.ARGB_8888);
+                    Canvas c = new Canvas(b);
+                    d.setBounds(0, 0, largeur, hauteur);
+                    d.draw(c);
+                    b = arrondir(b, rayon);
+                }
+            } catch (RuntimeException | OutOfMemoryError e) {
+                b = null;
+            }
+            final Bitmap fini = b;
+            principal.post(() -> {
+                a.banniereEnCours = false;
+                a.banniere = fini;
+                a.sansBanniere = fini == null;
+                prete.run();
+            });
+        });
+    }
+
+    private static Bitmap arrondir(Bitmap b, float rayon) {
+        Bitmap rond = Bitmap.createBitmap(b.getWidth(), b.getHeight(), Bitmap.Config.ARGB_8888);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setShader(new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        new Canvas(rond).drawRoundRect(0, 0, b.getWidth(), b.getHeight(), rayon, rayon, p);
+        b.recycle();
+        return rond;
     }
 
     private Drawable charger(Appli a) {

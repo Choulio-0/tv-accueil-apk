@@ -10,13 +10,16 @@ import android.text.TextPaint;
 import android.view.KeyEvent;
 
 /**
- * « Réglages de l'accueil » : animations réduites (oui/non), voir l'écran de veille et l'intro, ajuster la barre
- * de volume et combien de temps elle reste affichée (‹ ›), régler depuis un téléphone, appareils connectés,
+ * « Réglages de l'accueil » : affichage des applis en bas (‹ ›), animations réduites (oui/non), voir l'écran de
+ * veille et l'intro, ajuster la barre de volume et combien de temps elle reste affichée (‹ ›), régler depuis un téléphone, appareils connectés,
  * mettre à jour l'accueil.
  * Dessous, l'état de la barre de volume et de l'écran de veille de la TV (tous deux activés par tvac).
  */
 final class PopupReglages extends VuePopup {
     interface Actions {
+        /** Un autre affichage est choisi : on le voit tout de suite derrière la fenêtre. */
+        void affichageChange();
+
         void animationsChangees();
 
         void voirVeille();
@@ -33,17 +36,17 @@ final class PopupReglages extends VuePopup {
         void appareils();
     }
 
-    private static final float LARGEUR = 860, MARGE = 44, LIGNE = 76, ECART = 12;
+    private static final float LARGEUR = 860, MARGE = 44, LIGNE = 68, ECART = 10;
 
     private final TextPaint titre, ligne, valeur, petit;
     private final Paint fondLigne = Dessin.remplissage();
-    private static final String[] NOMS = {"Animations réduites", "Voir l'écran de veille", "Voir l'intro",
-            "Ajuster la barre de volume", "La barre de volume reste", "Régler depuis un téléphone",
+    private static final String[] NOMS = {"Affichage de l'accueil", "Animations réduites", "Voir l'écran de veille",
+            "Voir l'intro", "Ajuster la barre de volume", "La barre de volume reste", "Régler depuis un téléphone",
             "Appareils connectés", "Mettre à jour l'accueil"};
-    private static final int DUREE = 4;
+    private static final int AFFICHAGE = 0, DUREE = 5;
     private final Ressort[] focusR = {new Ressort(1, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f),
             new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f),
-            new Ressort(0, 0.001f)};
+            new Ressort(0, 0.001f), new Ressort(0, 0.001f)};
     private final RectF r = new RectF();
     private int focus;
     private Actions actions;
@@ -108,7 +111,8 @@ final class PopupReglages extends VuePopup {
         c.drawText("Réglages de l'accueil", x, y - titre.ascent(), titre);
         y += Echelle.px(40 * 1.3f + 32);
 
-        String[] valeurs = {texteAnimations(), "", "", "",
+        String[] valeurs = {"‹  " + VueDock.AFFICHAGES[Reglages.affichage(getContext())] + "  ›",
+                texteAnimations(), "", "", "",
                 "‹  " + Reglages.texteDuree(Reglages.dureeVolume(getContext())) + "  ›", "", "",
                 Maj.texte(getContext())};
         for (int i = 0; i < NOMS.length; i++) {
@@ -138,6 +142,13 @@ final class PopupReglages extends VuePopup {
         return bouge;
     }
 
+    private void changerAffichage(int sens) {
+        int n = VueDock.AFFICHAGES.length;
+        Reglages.setAffichage(getContext(), (Reglages.affichage(getContext()) + sens + n) % n);
+        if (actions != null) actions.affichageChange();
+        lancer();
+    }
+
     @Override
     boolean touche(KeyEvent e) {
         int code = e.getKeyCode();
@@ -155,6 +166,7 @@ final class PopupReglages extends VuePopup {
             return true;
         }
         if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            if (appui && focus == AFFICHAGE) changerAffichage(code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
             // Durée de la barre : ‹ › par 50 ms (250 ms quand on garde la touche enfoncée).
             if (appui && focus == DUREE) {
                 int pas = e.getRepeatCount() > 4 ? 250 : 50;
@@ -168,21 +180,23 @@ final class PopupReglages extends VuePopup {
         }
         if (Touches.estOk(code)) {
             if (appui && e.getRepeatCount() == 0 && actions != null) {
-                if (focus == 0) {
+                if (focus == AFFICHAGE) {
+                    changerAffichage(1);
+                } else if (focus == 1) {
                     Reglages.setAnimationsReduites(getContext(), !Reglages.choixAnimationsReduites(getContext()));
                     actions.animationsChangees();
                     lancer();
-                } else if (focus == 1) {
-                    actions.voirVeille();
                 } else if (focus == 2) {
-                    actions.voirIntro();
+                    actions.voirVeille();
                 } else if (focus == 3) {
+                    actions.voirIntro();
+                } else if (focus == 4) {
                     actions.ajusterVolume();
-                } else if (focus == 5) {
-                    actions.telephone();
                 } else if (focus == 6) {
-                    actions.appareils();
+                    actions.telephone();
                 } else if (focus == 7) {
+                    actions.appareils();
+                } else if (focus == 8) {
                     Maj.lancer(getContext());
                 }
             }

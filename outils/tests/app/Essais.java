@@ -114,12 +114,35 @@ public final class Essais {
         egal(VueHaut.REGLAGES, BoutonsHaut.suivant(r, -1, 1));
     }
 
+    /** Affichage « Horizon » : au repos, chaque tuile a sa place, entière (à un demi-pas au moins du bout de la boucle). */
+    private static void horizon() {
+        float pas = 140, grand = 252;
+        for (int n = 1; n <= 12; n++) {
+            float tour = (n - 1) * pas + grand, decal = n % 2 == 0 ? pas / 2 : 0;
+            for (int focus = 0; focus < n; focus++) {
+                java.util.TreeSet<Integer> places = new java.util.TreeSet<>();
+                for (int i = 0; i < n; i++) {
+                    float milieu = i * pas + (i == focus ? 112 : i < focus ? 56 : 56 + 112);
+                    float s = Dessin.surAnneau(milieu - (focus * pas + 112), tour, decal);
+                    if (i == focus) egal(0f, s);
+                    if (tour / 2 - Math.abs(s - decal) < pas / 2) throw new AssertionError("tuile coupée : " + n + ", " + i);
+                    places.add(Math.round(s));
+                }
+                egal(n, places.size());
+            }
+        }
+        // La boucle continue dans les deux sens.
+        egal(-50f, Dessin.surAnneau(950, 1000, 0));
+        egal(50f, Dessin.surAnneau(-2950, 1000, 0));
+    }
+
     private static void lien(String origine, String attendu) {
         egal(attendu, Liens.normaliser(Uri.parse(origine)).toString());
     }
 
     public static void main(String[] args) throws Exception {
         rangeeDuHaut();
+        horizon();
         File racine = Files.createTempDirectory("essais").toFile();
         menage(racine);
         serveur(racine);

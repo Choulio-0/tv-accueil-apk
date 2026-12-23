@@ -20,6 +20,16 @@ final class Dessin {
         return a + (b - a) * t;
     }
 
+    /**
+     * Sur un anneau de longueur tour, la place de s la plus proche du milieu (0) : entre -tour/2 et +tour/2,
+     * décalé de decal.
+     */
+    static float surAnneau(float s, float tour, float decal) {
+        float debut = decal - tour / 2f;
+        float reste = (s - debut) % tour;
+        return debut + (reste < 0 ? reste + tour : reste);
+    }
+
     /** Ombre du texte : 0 1px 4px, noir à 45 %. */
     static void ombreTexte(Paint p) {
         Ombre.serree(p, 1f);

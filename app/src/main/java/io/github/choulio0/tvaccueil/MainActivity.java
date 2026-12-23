@@ -271,7 +271,18 @@ public final class MainActivity extends Activity {
 
         // Le dock, toujours visible.
         dock = new VueDock(this, semiGras);
-        dock.setEcouteur(a -> icones.demander(a, this::redessiner));
+        dock.setAffichage(Reglages.affichage(this));
+        dock.setEcouteur(new VueDock.Ecouteur() {
+            @Override
+            public void iconeManquante(Appli a) {
+                icones.demander(a, MainActivity.this::redessiner);
+            }
+
+            @Override
+            public void banniereManquante(Appli a, int largeur, int hauteur, float rayon) {
+                icones.demanderBanniere(a, largeur, hauteur, rayon, MainActivity.this::redessiner);
+            }
+        });
         racine.addView(dock, new FrameLayout.LayoutParams(-1, Echelle.ipx(440), Gravity.BOTTOM));
 
         // La bibliothèque, par-dessus.
@@ -406,6 +417,11 @@ public final class MainActivity extends Activity {
 
         popupReglages = new PopupReglages(this, normal, semiGras);
         popupReglages.setActions(new PopupReglages.Actions() {
+            @Override
+            public void affichageChange() {
+                dock.setAffichage(Reglages.affichage(MainActivity.this));
+            }
+
             @Override
             public void animationsChangees() {
                 appliquerAnimations();
@@ -765,6 +781,7 @@ public final class MainActivity extends Activity {
         for (Appli a : toutes) avant.put(a.composant, a);
         for (Appli a : nouvelles) {
             Appli ancienne = avant.get(a.composant);
+            if (ancienne != null) a.banniere = ancienne.banniere;
             if (ancienne != null && ancienne.icone != null && ancienne.info.packageName.equals(a.info.packageName)) {
                 a.icone = ancienne.icone;
                 a.pleine = ancienne.pleine;
