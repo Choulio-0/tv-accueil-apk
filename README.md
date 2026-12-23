@@ -74,6 +74,8 @@ Il n'y a pas d'intro au départ : c'est à toi d'en ajouter une. Elle est la mê
 - **Style Apple TV** : des cartes larges dans une barre, le nom dessous.
 - **Horizon** : les applis posées sur une courbe. Celle choisie reste au milieu, et la courbe tourne en boucle.
 
+Juste en dessous, **Taille des icônes** : Normales ou Grandes, dans les trois affichages.
+
 ### La rangée du haut (flèche du haut depuis le dock)
 
 | Bouton | Ce qu'il fait |
