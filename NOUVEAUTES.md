@@ -7,7 +7,7 @@ Ce qui change à chaque version, la plus récente en haut. Le journal commence �
 
 Les numéros sont ceux des versions d'ici. Ta copie a les siens, qui n'ont rien à voir.
 
-## Version 97 (23/12/2026)
+## Version 97 (Neige et Paillettes) : 23/12/2026
 
 **Nouveau**
 
