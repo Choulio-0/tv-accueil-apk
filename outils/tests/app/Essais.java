@@ -171,6 +171,8 @@ public final class Essais {
         rangeeDuHaut();
         horizon();
         fetes();
+        egal("Joyeuses Fêtes", Textes.nomDuTitre("Version 98 (Joyeuses Fêtes)"));
+        egal("", Textes.nomDuTitre("Version 97"));
         File racine = Files.createTempDirectory("essais").toFile();
         menage(racine);
         serveur(racine);

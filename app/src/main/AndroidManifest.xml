@@ -85,6 +85,8 @@
 
         <!-- Où « Mettre à jour l'accueil » cherche les nouvelles versions (voir app/build.gradle.kts). -->
         <meta-data android:name="depot" android:value="${depot}" />
+        <!-- Le nom de cette version (« Joyeuses Fêtes »), montré par « Mettre à jour l'accueil ». -->
+        <meta-data android:name="nom" android:value="${nom}" />
 
         <activity
             android:name=".MainActivity"

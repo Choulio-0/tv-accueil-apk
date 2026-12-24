@@ -20,6 +20,8 @@ android {
         versionName = "0.1.$numeroBuild"
         // Le dépôt GitHub où la TV cherche ses mises à jour (-Pdepot=compte/depot pour une copie du projet).
         manifestPlaceholders["depot"] = project.findProperty("depot") ?: "Choulio-0/tv-accueil-apk"
+        // Le nom de la version (-Pnom=…), pris dans le journal des nouveautés ; vide = seulement le numéro.
+        manifestPlaceholders["nom"] = project.findProperty("nom") ?: ""
     }
 
     signingConfigs {

@@ -14,11 +14,16 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 /**
  * « Mettre à jour l'accueil » : cherche la dernière version publiée dans le dépôt public des APK et l'installe.
@@ -40,7 +45,8 @@ final class Maj {
 
     /** Le texte à droite du bouton. */
     static String texte(Context c) {
-        return etat != null ? etat : "Version " + version(c);
+        if (etat != null) return etat;
+        return nom(c).isEmpty() ? "Version " + version(c) : nom(c) + " (" + version(c) + ")";
     }
 
     /** La popup s'ouvre : on oublie le résultat de la dernière fois. */
@@ -61,10 +67,11 @@ final class Maj {
             try {
                 int derniere = derniereVersion(c);
                 if (derniere <= version(c)) {
-                    finir(derniere == 0 ? "Aucune version publiée" : "À jour (version " + version(c) + ")");
+                    finir(derniere == 0 ? "Aucune version publiée" : "À jour (" + (nom(c).isEmpty() ? "version " + version(c) : nom(c)) + ")");
                     return;
                 }
-                principal.post(() -> dire("Téléchargement…"));
+                String nom = nomPublie(c, derniere);
+                principal.post(() -> dire(nom.isEmpty() ? "Téléchargement…" : "« " + nom + " » arrive…"));
                 installer(c, derniere);
                 // La suite arrive dans Retour.
                 finir("Confirme l'installation");
@@ -101,13 +108,45 @@ final class Maj {
         }
     }
 
-    /** Le dépôt GitHub des mises à jour, écrit dans le manifeste au build (-Pdepot=…) : une copie du projet a le sien. */
-    private static String depot(Context c) throws IOException {
+    /** Écrit dans le manifeste au build. Object : Android lit un nom comme « 2027 » en nombre. */
+    private static String duManifeste(Context c, String cle) {
         try {
-            return "https://github.com/" + c.getPackageManager()
-                    .getApplicationInfo(c.getPackageName(), PackageManager.GET_META_DATA).metaData.getString("depot");
+            Object o = c.getPackageManager().getApplicationInfo(c.getPackageName(), PackageManager.GET_META_DATA)
+                    .metaData.get(cle);
+            return o == null ? "" : o.toString();
         } catch (PackageManager.NameNotFoundException e) {
-            throw new IOException(e);
+            return "";
+        }
+    }
+
+    /** Le nom de cette version (-Pnom=…), « » si elle n'en a pas. */
+    private static String nom(Context c) {
+        return duManifeste(c, "nom");
+    }
+
+    /** Le dépôt GitHub des mises à jour (-Pdepot=…) : une copie du projet a le sien. */
+    private static String depot(Context c) {
+        return "https://github.com/" + duManifeste(c, "depot");
+    }
+
+    /** Le nom de la version à télécharger, lu dans son titre sur GitHub. Pas de réponse : « », on télécharge quand même. */
+    private static String nomPublie(Context c, int version) {
+        HttpURLConnection h = null;
+        try {
+            h = ouvrir("https://api.github.com/repos/" + duManifeste(c, "depot") + "/releases/tags/v" + version);
+            h.setConnectTimeout(5_000);
+            h.setReadTimeout(5_000);
+            try (InputStream in = h.getInputStream()) {
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                byte[] b = new byte[8 * 1024];
+                for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+                return Textes.nomDuTitre(new JSONObject(new String(o.toByteArray(), StandardCharsets.UTF_8)).optString("name"));
+            }
+        } catch (IOException | JSONException e) {
+            Log.w(JOURNAL, "nom de la version", e);
+            return "";
+        } finally {
+            if (h != null) h.disconnect();
         }
     }
 

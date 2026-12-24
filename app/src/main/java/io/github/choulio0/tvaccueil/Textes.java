@@ -34,4 +34,10 @@ final class Textes {
         String s = f.format(c.getTime());
         return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.FRANCE) + s.substring(1);
     }
+
+    /** « Version 98 (Joyeuses Fêtes) » → « Joyeuses Fêtes ». */
+    static String nomDuTitre(String titre) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Version \\d+ \\((.+)\\)").matcher(titre);
+        return m.matches() ? m.group(1) : "";
+    }
 }
