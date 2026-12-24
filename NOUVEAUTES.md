@@ -7,6 +7,24 @@ Ce qui change à chaque version, la plus récente en haut. Le journal commence �
 
 Les numéros sont ceux des versions d'ici. Ta copie a les siens, qui n'ont rien à voir.
 
+## Prochaine version (Joyeuses Fêtes)
+
+**Nouveau**
+
+- **La météo a sa fenêtre** : le bouton Météo de la rangée du haut montre le temps maintenant, le ressenti, le vent, et 6 jours de prévisions avec le risque de pluie. Avant, il ouvrait l'appli Weather.
+- **La fenêtre Wi-Fi est refaite**, avec **Mesurer la vitesse** d'Internet (10 Mo au plus, seulement quand on appuie).
+- **La page « Régler depuis un téléphone » en fait plus** : choisir la ville de la météo, ajouter, ouvrir, renommer, ranger et supprimer **Mes liens** (l'appli Télécommande n'est plus nécessaire pour ça), et renommer un fond d'écran.
+
+**À faire après la mise à jour** : choisir ta ville. Réglages de l'accueil → **Régler depuis un téléphone**, puis « La ville de la météo ». Sans ça, la température continue de venir de Weather, sans les prévisions.
+
+**Pour ton Claude**
+
+- Nouveaux fichiers : `Previsions` (lit la réponse d'Open-Meteo), `PopupMeteo`, `Vitesse` (la mesure, chez Cloudflare).
+- Fichiers changés : `MainActivity`, `Maj`, `Meteo`, `PopupLiens`, `PopupListe`, `PopupWifi`, `Reglages`, `ServeurWeb`, `Textes`, `AndroidManifest.xml`, `res/raw/telephone.html`, `outils/tests/app/Essais.java`.
+- L'accueil va maintenant sur Internet tout seul dans un cas : la météo, et seulement si une ville est choisie. Sans ville, rien ne change.
+- `PopupListe` a `hauteurLibre()` et `dessinerLibre()` pour un dessin à soi sous le sous-titre ; `PopupWifi` utilise des lignes au lieu de boutons.
+- Nouvelles routes de la page web, toutes avec le code affiché sur la TV : `/web/renommer`, `/web/liens`, `/web/ouvrir`, `/web/ville`. Conflit possible dans `telephone.html` si la personne a changé la page.
+
 ## Version 107 (Joyeuses Fêtes) : 24/12/2026
 
 **Nouveau**
