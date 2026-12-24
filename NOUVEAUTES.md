@@ -7,7 +7,20 @@ Ce qui change à chaque version, la plus récente en haut. Le journal commence �
 
 Les numéros sont ceux des versions d'ici. Ta copie a les siens, qui n'ont rien à voir.
 
-## Version 97 (Neige et Paillettes) : 23/12/2026
+## Prochaine version (Joyeuses Fêtes)
+
+**Nouveau**
+
+- **Les versions ont un nom** : celle-ci s'appelle « Joyeuses Fêtes ». Il s'affiche sur la TV dans Réglages de l'accueil → « Mettre à jour l'accueil », et les prochaines fois aussi pendant le téléchargement.
+
+**À faire après la mise à jour** : rien. Les décorations de Noël et du Nouvel An (version 97) sont dedans et se lancent toutes seules.
+
+**Pour ton Claude**
+
+- Fichiers changés : `Maj`, `Textes`, `AndroidManifest.xml`, `app/build.gradle.kts`, `outils/tests/app/Essais.java`.
+- Dans un fork, les versions gardent seulement leur numéro. Pour leur donner un nom : `"-Pnom=…"` dans la commande Gradle de `construire-apk.yml`, et le titre de la version sous la forme `Version 12 (Nom)`.
+
+## Version 97 (23/12/2026)
 
 **Nouveau**
 
