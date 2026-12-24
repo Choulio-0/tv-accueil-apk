@@ -7,6 +7,20 @@ Ce qui change à chaque version, la plus récente en haut. Le journal commence �
 
 Les numéros sont ceux des versions d'ici. Ta copie a les siens, qui n'ont rien à voir.
 
+## Prochaine version (Joyeuses Fêtes)
+
+**Nouveau**
+
+- **Le décor des fêtes est plus léger** : moins de flocons, de paillettes et d'étincelles, pour que l'accueil saccade moins, surtout avec une vidéo en fond d'écran.
+- La petite neige qui partait des icônes quand on se déplaçait est retirée.
+
+**À faire après la mise à jour** : rien. Si ça saccade encore : Réglages de l'accueil → « Décorations des fêtes » → Jamais.
+
+**Pour ton Claude**
+
+- Fichiers changés : `VueFete`, `VueDock`, `MainActivity`.
+- `VueDock.Ecouteur.focusArrive` et `VueFete.secouer` n'existent plus.
+
 ## Version 101 (Joyeuses Fêtes) : 24/12/2026
 
 **Nouveau**
