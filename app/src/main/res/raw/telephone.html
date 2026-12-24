@@ -28,7 +28,10 @@
   .choisi .image { border-color: #fff; }
   .nom { font-size: 13px; color: #a3a8b6; margin-top: 4px; overflow: hidden; white-space: nowrap;
          text-overflow: ellipsis; }
-  .supprimer { font-size: 13px; min-height: 32px; text-decoration: underline; }
+  .supprimer { font-size: 13px; min-height: 32px; margin-right: 10px; text-decoration: underline; }
+  .lien { border-top: 1px solid #343949; margin-top: 12px; padding-top: 10px; }
+  .lien div { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .lien .supprimer { min-height: 44px; margin-right: 20px; font-size: 15px; }
   #profils { display: flex; flex-wrap: wrap; gap: 14px; }
   .profil { width: 68px; font-size: 13px; text-align: center; color: #a3a8b6; overflow: hidden; white-space: nowrap;
             text-overflow: ellipsis; }
@@ -37,7 +40,7 @@
           font-weight: 600; color: #fff; background: #262a38 center / cover; }
   .courant { color: #fff; }
   .courant .rond { border-color: #fff; }
-  #photo { margin-top: 12px; }
+  #photo, #ouvrir-lien { margin-top: 12px; }
   #supprimer-profil { display: block; margin: 12px auto 0; }
   .choix { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-bottom: 12px; }
   .choix input { width: 26px; height: 26px; margin: 0; accent-color: #fff; }
@@ -82,6 +85,25 @@
       <input id="fichiers" type="file" accept="image/*,video/*" multiple hidden>
       <div id="fonds"></div>
     </section>
+    <section>
+      <h2><label for="lien">Mes liens</label></h2>
+      <p>Des raccourcis pour ce profil : sur la TV, Haut puis Mes liens.</p>
+      <form id="lier">
+        <input id="lien" type="text" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="Colle un lien ici">
+        <input id="nom-lien" type="text" maxlength="80" autocomplete="off" placeholder="Son nom" aria-label="Son nom">
+        <button class="gros">Ajouter</button>
+      </form>
+      <button type="button" class="gros" id="ouvrir-lien">Ouvrir sur la TV sans l'enregistrer</button>
+      <div id="liens"></div>
+    </section>
+    <section>
+      <h2><label for="ville">La ville de la météo</label></h2>
+      <p>Pour voir les prévisions sur la TV : Haut, puis Météo. La TV les demande à Open-Meteo. Laisse vide pour ne plus en avoir.</p>
+      <form id="situer">
+        <input id="ville" type="text" maxlength="40" autocomplete="address-level2">
+        <button class="gros">Enregistrer</button>
+      </form>
+    </section>
     <section id="intro">
       <h2>L'intro au démarrage</h2>
       <p id="etat-intro"></p>
@@ -104,6 +126,9 @@ const ERREURS = {
   place: "Plus assez de place sur la TV.",
   format: "La TV ne lit pas ce format.",
   grande: "Vidéo trop grande pour la TV (4K ?) : il la faut en 1080p.",
+  lien: "Ce n'est pas un lien : il commence par http.",
+  ville: "Ville introuvable. Vérifie que le téléphone a Internet.",
+  nom: "Écris un nom.",
   incomplet: "Envoi interrompu, réessaie.",
   prenom: "Écris un prénom.",
   photo: "Photo illisible.",
@@ -159,6 +184,8 @@ async function entrer() {
   $('tout').hidden = false;
   dire('');
   montrerIntro(await (await tv('/web/intro')).json());
+  $('ville').value = (await (await tv('/web/ville')).json()).ville || '';
+  await lireLiens();
   await afficher();
 }
 
@@ -218,6 +245,53 @@ async function lireProfils() {
   }
 }
 
+/** Les liens du profil de la TV. À chaque changement, toute la liste est renvoyée puis relue. */
+async function lireLiens() {
+  const {liens} = await (await tv('/web/liens')).json();
+  $('liens').replaceChildren(...liens.map((l, i) => {
+    const ligne = document.createElement('div');
+    ligne.className = 'lien';
+    const nom = document.createElement('div');
+    nom.textContent = l.n;
+    ligne.append(nom);
+    const bouton = (texte, action) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'supprimer';
+      b.textContent = texte;
+      b.onclick = action;
+      ligne.append(b);
+    };
+    const garder = liste => essayer(() => garderLiens(liste));
+    bouton('Ouvrir', () => essayer(() => ouvrirLien(l.u)));
+    if (i) bouton('Monter', () => garder([...liens.slice(0, i - 1), l, liens[i - 1], ...liens.slice(i + 1)]));
+    bouton('Renommer', () => {
+      const n = prompt('Son nom ?', l.n);
+      if (n && n.trim()) garder(liens.map(x => x === l ? {n, u: l.u} : x));
+    });
+    bouton('Supprimer', () => confirm('Supprimer « ' + l.n + ' » ?') && garder(liens.filter(x => x !== l)));
+    return ligne;
+  }));
+  return liens;
+}
+
+async function garderLiens(liens) {
+  await tv('/web/liens', {liens});
+  await lireLiens();
+}
+
+/** La TV répond ce qu'elle a fait (« Ouvert dans YouTube »). */
+async function ouvrirLien(u) {
+  dire((await (await tv('/web/ouvrir', {u})).json()).message);
+}
+
+/** Le lien de la case. Un texte partagé (« Regarde ça https://… ») contient souvent plus que le lien. */
+function lienTape() {
+  const u = ((/https?:\/\/[^\s<>"]+/i.exec($('lien').value) || [])[0] || '').replace(/[.,;:!?)\]}]+$/, '');
+  if (!u) throw new Error('lien');
+  return {n: $('nom-lien').value.trim() || u.split('/')[2].replace(/^www\./, ''), u};
+}
+
 /** Passer, créer, supprimer, puis tout relire. Pas pendant un envoi : les fichiers iraient au mauvais profil. */
 function changer(action) {
   if (envoi) return dire("Attends la fin de l'envoi.");
@@ -225,6 +299,7 @@ function changer(action) {
     dire('');
     await action();
     await lireProfils();
+    await lireLiens();
     await afficher();
   });
 }
@@ -278,7 +353,18 @@ async function afficher() {
       await tv('/web/supprimer', {nom: f.nom});
       await afficher();
     });
-    tuile.append(image, nom, supprimer);
+    const renommer = document.createElement('button');
+    renommer.type = 'button';
+    renommer.className = 'supprimer';
+    renommer.textContent = 'Renommer';
+    renommer.onclick = () => {
+      const nouveau = prompt('Son nom ?', f.nom.replace(/\.[^.]*$/, ''));
+      if (nouveau && nouveau.trim()) essayer(async () => {
+        await tv('/web/renommer', {nom: f.nom, nouveau});
+        await afficher();
+      });
+    };
+    tuile.append(image, nom, renommer, supprimer);
     $('fonds').append(tuile);
     vignettes.push([f.nom, img]);
   }
@@ -399,6 +485,33 @@ $('nommer').onsubmit = e => {
     await tv('/web/prenom', {id: actuel.id, prenom: $('prenom').value});
     await lireProfils();
     dire('Prénom enregistré.');
+  });
+};
+$('lier').onsubmit = e => {
+  e.preventDefault();
+  essayer(async () => {
+    await garderLiens([lienTape(), ...await lireLiens()]);
+    $('lien').value = $('nom-lien').value = '';
+    dire('Lien ajouté.');
+  });
+};
+$('ouvrir-lien').onclick = () => essayer(async () => ouvrirLien(lienTape().u));
+$('situer').onsubmit = e => {
+  e.preventDefault();
+  essayer(async () => {
+    const nom = $('ville').value.trim();
+    if (!nom) {
+      await tv('/web/ville', {ville: ''});
+      return dire('Plus de ville.');
+    }
+    // C'est le téléphone qui cherche où est la ville : la TV ne reçoit que sa position.
+    const reponse = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name='
+        + encodeURIComponent(nom)).catch(() => { throw new Error('ville'); });
+    const trouvee = ((await reponse.json()).results || [])[0];
+    if (!trouvee) throw new Error('ville');
+    await tv('/web/ville', {ville: trouvee.name, latitude: trouvee.latitude, longitude: trouvee.longitude});
+    $('ville').value = trouvee.name;
+    dire('Météo de ' + trouvee.name + (trouvee.admin1 ? ' (' + trouvee.admin1 + ')' : '') + '.');
   });
 };
 $('ajouter').onclick = () => envoi ? dire("Attends la fin de l'envoi.") : $('fichiers').click();

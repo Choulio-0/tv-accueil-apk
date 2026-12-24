@@ -27,7 +27,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * « Mettre à jour l'accueil » : cherche la dernière version publiée dans le dépôt public des APK et l'installe.
- * C'est la seule fois où l'accueil va sur Internet, et seulement quand on appuie sur le bouton.
+ * L'accueil va là sur Internet seulement quand on appuie sur le bouton.
  * Android vérifie lui-même que l'APK a la même signature ; il refuse tout autre fichier.
  */
 final class Maj {
@@ -137,10 +137,7 @@ final class Maj {
             h.setConnectTimeout(5_000);
             h.setReadTimeout(5_000);
             try (InputStream in = h.getInputStream()) {
-                ByteArrayOutputStream o = new ByteArrayOutputStream();
-                byte[] b = new byte[8 * 1024];
-                for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
-                return Textes.nomDuTitre(new JSONObject(new String(o.toByteArray(), StandardCharsets.UTF_8)).optString("name"));
+                return Textes.nomDuTitre(new JSONObject(lire(in)).optString("name"));
             }
         } catch (IOException | JSONException e) {
             Log.w(JOURNAL, "nom de la version", e);
@@ -169,7 +166,15 @@ final class Maj {
         return Integer.parseInt(adresse.substring(adresse.lastIndexOf('v') + 1));
     }
 
-    private static HttpURLConnection ouvrir(String adresse) throws IOException {
+    /** Tout le texte d'une réponse. */
+    static String lire(InputStream in) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] b = new byte[8 * 1024];
+        for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+        return new String(o.toByteArray(), StandardCharsets.UTF_8);
+    }
+
+    static HttpURLConnection ouvrir(String adresse) throws IOException {
         HttpURLConnection h = (HttpURLConnection) new URL(adresse).openConnection();
         h.setConnectTimeout(15_000);
         h.setReadTimeout(30_000);

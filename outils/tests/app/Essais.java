@@ -140,6 +140,42 @@ public final class Essais {
         egal(attendu, Liens.normaliser(Uri.parse(origine)).toString());
     }
 
+    private static void meteo() throws Exception {
+        String jours = "\"time\":[\"2026-12-24\",\"2026-12-25\",\"2026-12-26\"],\"weather_code\":[3,61,null],"
+                + "\"temperature_2m_max\":[11.6,-0.4,null],\"temperature_2m_min\":[7,-3.5,null],"
+                + "\"precipitation_probability_max\":[20,null,null]";
+        Previsions p = new Previsions("{\"current\":{\"temperature_2m\":10.6,\"apparent_temperature\":8.2,"
+                + "\"weather_code\":3,\"is_day\":0,\"wind_speed_10m\":23.7},\"daily\":{" + jours + "}}");
+        egal("11 8 24 3 false", p.degres + " " + p.ressenti + " " + p.vent + " " + p.code + " " + p.jour);
+        egal(2, p.jours.size()); // Le dernier jour, incomplet, n'est pas montré.
+        Previsions.Jour j = p.jours.get(1);
+        egal("Aujourd'hui, Vendredi 61 0 -3 -1",
+                p.jours.get(0).nom + ", " + j.nom + " " + j.code + " " + j.max + " " + j.min + " " + j.pluie);
+        try {
+            new Previsions("{\"error\":true}");
+            throw new AssertionError("réponse illisible acceptée");
+        } catch (org.json.JSONException attendu) {
+            // Bien refusée.
+        }
+        egal("Ciel dégagé, Quelques nuages, Couvert, Brouillard, Bruine, Pluie, Neige, Averses, Neige, Orage",
+                java.util.stream.IntStream.of(0, 1, 3, 48, 55, 66, 71, 80, 86, 99).mapToObj(Previsions::ciel)
+                        .collect(java.util.stream.Collectors.joining(", ")));
+
+        org.json.JSONObject v = Previsions.ville(new org.json.JSONObject(
+                "{\"ville\":\" Ici \",\"latitude\":1.5,\"longitude\":-120,\"autre\":1}"));
+        egal("Ici", v.getString("ville"));
+        egal(false, v.has("autre"));
+        egal(true, Previsions.adresse(v).startsWith("https://api.open-meteo.com/v1/forecast?latitude=1.5000&longitude=-120.0000&"));
+        for (String faux : new String[]{"{}", "{\"ville\":\"Ici\"}", "{\"ville\":\"Ici\",\"latitude\":91,\"longitude\":0}",
+                "{\"ville\":\"\",\"latitude\":1,\"longitude\":1}"}) {
+            egal(true, Previsions.ville(new org.json.JSONObject(faux)) == null);
+        }
+
+        egal("48 Mbit/s", Textes.vitesse(6_000_000, 1000));
+        egal("3,4 Mbit/s", Textes.vitesse(425_000, 1000));
+        egal("10 Mbit/s", Textes.vitesse(1_249_000, 1000));
+    }
+
     // FETES {
     private static long le(int annee, int mois, int jour, int heure, int minute) {
         return new java.util.GregorianCalendar(annee, mois - 1, jour, heure, minute).getTimeInMillis();
@@ -172,6 +208,7 @@ public final class Essais {
     public static void main(String[] args) throws Exception {
         rangeeDuHaut();
         horizon();
+        meteo();
         fetes(); // FETES
         egal("Joyeuses Fêtes", Textes.nomDuTitre("Version 98 (Joyeuses Fêtes)"));
         egal("", Textes.nomDuTitre("Version 97"));

@@ -35,6 +35,12 @@ final class Textes {
         return s.isEmpty() ? s : s.substring(0, 1).toUpperCase(Locale.FRANCE) + s.substring(1);
     }
 
+    /** « 48 Mbit/s », « 3,4 Mbit/s ». */
+    static String vitesse(long octets, long ms) {
+        double v = octets * 8 / 1000.0 / ms;
+        return String.format(Locale.FRANCE, v < 9.95 ? "%.1f Mbit/s" : "%.0f Mbit/s", v);
+    }
+
     /** « Version 98 (Joyeuses Fêtes) » → « Joyeuses Fêtes ». */
     static String nomDuTitre(String titre) {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("Version \\d+ \\((.+)\\)").matcher(titre);

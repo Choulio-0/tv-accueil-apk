@@ -12,8 +12,9 @@ import java.util.Locale;
 
 /**
  * Popup Mes liens (rangée du haut, entre Fond d'écran et Sources) : les liens que le profil de la TV a
- * enregistrés dans l'appli Télécommande (onglet Lien → Mes liens), dans leur ordre. Le nom, et le site dessous ;
- * OK ouvre le lien sur la TV (dans la bonne appli, comme « Envoyer à la TV »). Ils se gèrent dans l'appli.
+ * enregistrés dans l'appli Télécommande (onglet Lien → Mes liens) ou sur la page « Régler depuis un téléphone »,
+ * dans leur ordre. Le nom, et le site dessous ; OK ouvre le lien sur la TV (dans la bonne appli, comme « Envoyer à
+ * la TV »).
  */
 final class PopupLiens extends PopupListe {
     interface Actions {
@@ -51,7 +52,7 @@ final class PopupLiens extends PopupListe {
             }));
         }
         if (lignes.isEmpty()) {
-            vide = "Enregistre des liens dans l'appli Télécommande : onglet Lien, l'étoile";
+            vide = "Ajoute-les dans « Régler depuis un téléphone »";
         }
     }
 

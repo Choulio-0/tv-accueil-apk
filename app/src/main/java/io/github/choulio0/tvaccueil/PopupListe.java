@@ -72,7 +72,7 @@ abstract class PopupListe extends VuePopup {
     private final Ressort defilement = new Ressort(0, 0.5f);
 
     // Mise en page (en pixels de la maquette, depuis le haut du panneau).
-    private float oSurTitre, oTitre, oSousTitre, oInfos, oTitreListe, oListe, oVide, oBoutons;
+    private float oSurTitre, oTitre, oSousTitre, oLibre, oInfos, oTitreListe, oListe, oVide, oBoutons;
     private float hListeVisible, hLigne;
     private boolean boutonsEnColonne;
 
@@ -94,7 +94,7 @@ abstract class PopupListe extends VuePopup {
         separation.setColor(Color.argb(26, 255, 255, 255));
     }
 
-    private static TextPaint texte(Typeface police, float taille, int alpha) {
+    static TextPaint texte(Typeface police, float taille, int alpha) {
         TextPaint p = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         p.setTypeface(police);
         p.setTextSize(Echelle.px(taille));
@@ -122,6 +122,14 @@ abstract class PopupListe extends VuePopup {
 
     /** Le pictogramme à droite du grand titre, dans le carré (x, y, côté). */
     protected void dessinerPictoTitre(Canvas c, float x, float y, float cote) {
+    }
+
+    /** Hauteur d'un dessin propre à la popup, sous le sous-titre (0 : aucun), et ce dessin. */
+    protected float hauteurLibre() {
+        return 0;
+    }
+
+    protected void dessinerLibre(Canvas c, float x, float haut, float droite) {
     }
 
     protected void ajouterBouton(String nom, Runnable action) {
@@ -190,6 +198,10 @@ abstract class PopupListe extends VuePopup {
         if (!sousTitre.isEmpty()) {
             oSousTitre = y;
             y += 36;
+        }
+        if (hauteurLibre() > 0) {
+            oLibre = y + 28;
+            y = oLibre + hauteurLibre();
         }
         if (!infos.isEmpty()) {
             y += 18;
@@ -294,6 +306,7 @@ abstract class PopupListe extends VuePopup {
         if (reserve > 0) dessinerPictoTitre(c, droite - reserve, y(oTitre) - Echelle.px(2), reserve);
         if (!sousTitre.isEmpty()) ecrire(c, sousTitre, pSousTitre, x, y(oSousTitre), interieur);
 
+        if (hauteurLibre() > 0) dessinerLibre(c, x, y(oLibre), droite);
         if (!infos.isEmpty()) dessinerInfos(c, x, droite);
 
         if (!titreListe.isEmpty()) ecrire(c, titreListe, pTitreListe, x, y(oTitreListe), interieur);

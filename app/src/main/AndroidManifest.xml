@@ -7,7 +7,8 @@
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
 
     <!-- INTERNET : pour le petit serveur sur le Wi-Fi de la maison (appli Télécommande), qui n'accepte que les
-         adresses du réseau local, et pour « Mettre à jour l'accueil » (GitHub, seulement quand on appuie dessus). -->
+         adresses du réseau local ; pour « Mettre à jour l'accueil » (GitHub) et « Mesurer la vitesse » (Cloudflare),
+         seulement quand on appuie dessus ; et pour la météo (Open-Meteo), seulement si une ville est choisie. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- « Mettre à jour l'accueil » : Android demande quand même de confirmer chaque installation. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -38,7 +39,7 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
-        <!-- La météo vient de l'appli Weather (io.github.sumyabazar1.weather). -->
+        <!-- Sans ville choisie, la météo vient de l'appli Weather (io.github.sumyabazar1.weather). -->
         <provider android:authorities="io.github.sumyabazar1.weather.glance" />
         <!-- Ce que la rangée du haut ouvre. -->
         <package android:name="io.github.sumyabazar1.weather" />

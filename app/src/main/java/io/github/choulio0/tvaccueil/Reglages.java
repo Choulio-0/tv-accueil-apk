@@ -6,6 +6,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 /**
  * Les réglages de l'accueil, communs à toute la TV (tuile « Réglages de l'accueil » dans Toutes les applis, et
  * onglet Réglages de l'appli Télécommande).
@@ -13,7 +16,7 @@ import android.provider.Settings;
 final class Reglages {
     private static final String PREFS = "reglages", ANIMATIONS = "animations_reduites", QUI = "qui_allumage",
             DIAPORAMA = "diaporama", INTRO = "intro_demarrage", HAUT_RETIRES = "haut_retires", AFFICHAGE = "affichage",
-            GRANDES_ICONES = "grandes_icones";
+            GRANDES_ICONES = "grandes_icones", VILLE = "ville";
     private static final String FETES = "fetes"; // FETES
     /** Les délais proposés avant l'écran de veille (minutes) et la durée de chaque fond dans le diaporama (s). */
     static final int[] VEILLE_MINUTES = {2, 5, 10, 15, 30, 60};
@@ -90,6 +93,20 @@ final class Reglages {
 
     static void setGrandesIcones(Context c, boolean oui) {
         prefs(c).edit().putBoolean(GRANDES_ICONES, oui).apply();
+    }
+
+    /** La ville de la météo, {ville, latitude, longitude} (voir Previsions.ville), ou null : pas choisie. */
+    static JSONObject ville(Context c) {
+        String v = prefs(c).getString(VILLE, null);
+        try {
+            return v == null ? null : new JSONObject(v);
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
+    static void setVille(Context c, JSONObject ville) {
+        prefs(c).edit().putString(VILLE, ville == null ? null : ville.toString()).apply();
     }
 
     // FETES {

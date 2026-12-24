@@ -35,7 +35,6 @@ import java.util.Map;
 /** L'écran d'accueil. Tout est construit ici en code (pas de fichiers de mise en page) pour rester léger. */
 public final class MainActivity extends Activity {
     private static final float MARGE_COTE = 96, MARGE_HAUT = 54;
-    private static final String PAQUET_METEO = "io.github.sumyabazar1.weather";
     private static final String PAQUET_DISTANCE = "io.github.maxhayim.remoteaccess";
     private static final String PAQUET_CASQUE = "io.github.maxhayim.headphones";
     private static final String PAQUET_STORE = "com.android.vending";
@@ -64,6 +63,7 @@ public final class MainActivity extends Activity {
     // FETES }
     private VueBibliotheque bibliotheque;
     private PopupWifi popupWifi;
+    private PopupMeteo popupMeteo;
     private PopupFonds popupFonds;
     private PopupReglages popupReglages;
     private PopupTelephone popupTelephone;
@@ -86,10 +86,12 @@ public final class MainActivity extends Activity {
     private boolean demarree;
     private LinearLayout colonne;
     private final Runnable ecouteProfil = this::profilChange;
-    /** Un réglage changé depuis l'appli : animations et délai de la veille relus. */
+    private Meteo meteo;
+    /** Un réglage changé depuis l'appli ou la page web : animations, ville de la météo et délai de la veille relus. */
     private final Runnable ecouteReglages = () -> {
         if (isDestroyed()) return;
         appliquerAnimations();
+        meteo.relire();
         if (demarree) relancerVeille();
     };
     private VueVolume vueVolume;
@@ -110,7 +112,6 @@ public final class MainActivity extends Activity {
     private final Runnable apercuFond = () -> {
         if (fond != null && qui != null && qui.estOuverte()) fond.apercu(fondEnApercu);
     };
-    private Meteo meteo;
     private Reseau reseau;
     private Etat etat;
     private Icones icones;
@@ -335,6 +336,22 @@ public final class MainActivity extends Activity {
             }
         });
         ajouterPopup(racine, popupWifi);
+
+        popupMeteo = new PopupMeteo(this, normal, semiGras);
+        popupMeteo.setActions(new PopupMeteo.Actions() {
+            @Override
+            public void choisirVille() {
+                popupMeteo.fermer();
+                ouvrirPopup(popupTelephone, VueHaut.METEO);
+            }
+
+            @Override
+            public void ouvrirWeather() {
+                popupMeteo.fermer();
+                ouvrirPaquet(Meteo.PAQUET, "Weather");
+            }
+        });
+        ajouterPopup(racine, popupMeteo);
 
         popupFonds = new PopupFonds(this, normal, semiGras);
         popupFonds.setChoix(new PopupFonds.Choix() {
@@ -807,6 +824,7 @@ public final class MainActivity extends Activity {
             temperature.setText(texte);
         }
         if (haut != null) haut.setMeteo(icone);
+        if (popupMeteo != null) popupMeteo.meteoLue();
     }
 
     /** Relit les applis installées sur un fil à part, puis met à jour le dock et la bibliothèque. */
@@ -933,7 +951,7 @@ public final class MainActivity extends Activity {
                 ouvrirPopup(popupSources, i);
                 break;
             case VueHaut.METEO:
-                ouvrirPaquet(PAQUET_METEO, "Weather");
+                ouvrirPopup(popupMeteo, i);
                 break;
             case VueHaut.STORE:
                 ouvrirPaquet(PAQUET_STORE, "Play Store");

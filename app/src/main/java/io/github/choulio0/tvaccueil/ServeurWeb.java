@@ -14,7 +14,8 @@ import java.util.Locale;
 
 /**
  * La page pour un téléphone sans l'appli Télécommande (un iPhone) : les profils (créer, passer, prénom, photo,
- * supprimer), les fonds d'écran du profil de la TV et l'intro du démarrage, rien d'autre. La page elle-même est
+ * supprimer), les fonds d'écran et les liens du profil de la TV, la ville de la météo, l'intro du démarrage et
+ * « ouvrir ce lien sur la TV », rien d'autre. La page elle-même est
  * libre, mais toute demande porte le code à 4 chiffres affiché par {@link PopupTelephone} (en-tête X-Code) : fenêtre
  * fermée, ou 3 mauvais codes, et il faut la rouvrir.
  */
@@ -94,6 +95,26 @@ final class ServeurWeb {
                 return fonds.fondChoisir(d.json().put("id", p.id));
             case "POST /web/supprimer":
                 return fonds.fondSupprimer(d.json().put("id", p.id));
+            case "POST /web/renommer":
+                return fonds.fondRenommer(d.json().put("id", p.id));
+            case "GET /web/liens":
+                return profils.liens(p.id);
+            case "POST /web/liens":
+                return profils.liensEnregistrer(d.json().put("id", p.id));
+            case "POST /web/ouvrir":
+                return Reponse.json(200, Liens.ouvrir(ctx, d.json().optString("u")));
+            case "GET /web/ville": {
+                JSONObject v = Reglages.ville(ctx);
+                return Reponse.json(200, v == null ? new JSONObject() : v);
+            }
+            case "POST /web/ville": {
+                // Vide : plus de ville, la météo revient à l'appli Weather.
+                JSONObject v = d.json(), propre = Previsions.ville(v);
+                if (propre == null && !v.optString("ville").isEmpty()) return Reponse.erreur(400, "ville");
+                Reglages.setVille(ctx, propre);
+                Reglages.change();
+                return Reponse.ok();
+            }
             case "POST " + Serveur.ENVOI_WEB:
                 // Pas d'empreinte (Safari ne sait pas la calculer sans https) : la taille annoncée suffit.
                 d.params.remove("sha");

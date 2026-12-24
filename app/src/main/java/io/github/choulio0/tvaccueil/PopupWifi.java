@@ -10,8 +10,8 @@ import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 
 /**
- * Popup Wi-Fi : nom du réseau et barres de signal, puis l'adresse IP de la TV, la bande, la vitesse et l'accès
- * à Internet. Boutons « Changer de réseau » et « Réglages Wi-Fi ».
+ * Popup Wi-Fi : nom du réseau et barres de signal, puis l'adresse IP de la TV, l'accès à Internet, la bande et la
+ * vitesse du Wi-Fi. Lignes « Mesurer la vitesse » (d'Internet), « Changer de réseau » et « Réglages Wi-Fi ».
  */
 final class PopupWifi extends PopupListe {
     interface Actions {
@@ -20,13 +20,19 @@ final class PopupWifi extends PopupListe {
         void reglagesWifi();
     }
 
+    private static final String EN_COURS = "Mesure…";
+
     private Actions actions;
     private boolean connecte;
     private int barres;
+    /** La vitesse d'Internet mesurée, « Mesure… » pendant la mesure, vide avant. */
+    private String mesure = "";
+    /** Change à chaque fermeture : la mesure en cours s'arrête et son résultat est oublié. */
+    private volatile int ouverture;
 
     PopupWifi(Context c, Typeface normal, Typeface semiGras) {
         super(c, normal, semiGras);
-        largeurPanneau = 720;
+        largeurPanneau = 860;
         colonnesInfos = 2;
     }
 
@@ -87,16 +93,45 @@ final class PopupWifi extends PopupListe {
                 int mhz = info.getFrequency();
                 if (mhz > 0) infos.add(new Info("Bande", mhz < 3000 ? "2,4 GHz" : mhz < 5925 ? "5 GHz" : "6 GHz"));
                 int vitesse = info.getLinkSpeed();
-                if (vitesse > 0) infos.add(new Info("Vitesse", vitesse + " Mbit/s"));
+                if (vitesse > 0) infos.add(new Info("Vitesse du Wi-Fi", vitesse + " Mbit/s"));
             }
         }
 
-        ajouterBouton("Changer de réseau", () -> {
+        if (connecte && caps != null) {
+            lignes.add(new Ligne("Mesurer la vitesse", "Télécharge jusqu'à 10 Mo", mesure, false, this::mesurer));
+        }
+        lignes.add(new Ligne("Changer de réseau", "Les réseaux autour de la TV", "", false, () -> {
             if (actions != null) actions.changerDeReseau();
-        });
-        ajouterBouton("Réglages Wi-Fi", () -> {
+        }));
+        lignes.add(new Ligne("Réglages Wi-Fi", "Réseau et Internet, dans les paramètres de la TV", "", false, () -> {
             if (actions != null) actions.reglagesWifi();
-        });
+        }));
+    }
+
+    private void mesurer() {
+        if (mesure.equals(EN_COURS)) return;
+        mesure = EN_COURS;
+        majContenu();
+        int celle = ouverture;
+        new Thread(() -> {
+            String v = Vitesse.mesurer(() -> celle != ouverture);
+            post(() -> {
+                if (celle != ouverture) return;
+                mesure = v;
+                majContenu();
+            });
+        }, "vitesse").start();
+    }
+
+    @Override
+    void fermer() {
+        ouverture++;
+        super.fermer();
+    }
+
+    @Override
+    protected void preparer() {
+        mesure = "";
     }
 
     /** Le nom du réseau (Android ne le donne qu'avec la permission de localisation, accordée par adb). */

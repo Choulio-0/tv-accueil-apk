@@ -7,7 +7,7 @@ Ce qui change à chaque version, la plus récente en haut. Le journal commence �
 
 Les numéros sont ceux des versions d'ici. Ta copie a les siens, qui n'ont rien à voir.
 
-## Prochaine version (Joyeuses Fêtes)
+## Version 111 (Joyeuses Fêtes) : 24/12/2026
 
 **Nouveau**
 
