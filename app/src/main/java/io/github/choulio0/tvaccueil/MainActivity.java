@@ -291,12 +291,6 @@ public final class MainActivity extends Activity {
             public void banniereManquante(Appli a, int largeur, int hauteur, float rayon) {
                 icones.demanderBanniere(a, largeur, hauteur, rayon, MainActivity.this::redessiner);
             }
-
-            @Override
-            public void focusArrive(Rect tuile) {
-                tuile.offset(dock.getLeft(), dock.getTop());
-                decor.secouer(tuile);
-            }
         });
         racine.addView(dock, new FrameLayout.LayoutParams(-1, Echelle.ipx(560), Gravity.BOTTOM));
 
@@ -780,6 +774,8 @@ public final class MainActivity extends Activity {
         boolean reduites = Reglages.animationsReduites(this);
         Habillage.fete = fete;
         decor.demarrer(fete, reduites);
+        // Le décor bouge tout le temps : le dock reste en image, au lieu d'être redessiné à chaque flocon.
+        dock.setLayerType(fete == Fete.AUCUNE || reduites ? View.LAYER_TYPE_NONE : View.LAYER_TYPE_HARDWARE, null);
         if (bibliotheque.estOuverte()) decorApplis.demarrer(fete, reduites);
         // Tout reprend son habit, et recommence à clignoter quand on revient sur l'accueil.
         for (View v : new View[]{heure, dock, haut, bibliotheque, qui, vueVolume}) v.invalidate();

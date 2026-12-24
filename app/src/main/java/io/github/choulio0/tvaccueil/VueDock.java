@@ -40,9 +40,6 @@ final class VueDock extends VueAnimee {
         void iconeManquante(Appli a);
 
         void banniereManquante(Appli a, int largeur, int hauteur, float rayon);
-
-        /** Le focus vient d'arriver sur une autre tuile (sa place dans la vue). */
-        void focusArrive(Rect tuile);
     }
 
     private final List<Appli> applis = new ArrayList<>();
@@ -166,7 +163,6 @@ final class VueDock extends VueAnimee {
         focus = suivant;
         tailles.get(focus).cible = 1;
         defilement.cible = cibleDefilement();
-        if (ecouteur != null) ecouteur.focusArrive(rectFocus());
         lancer();
     }
 

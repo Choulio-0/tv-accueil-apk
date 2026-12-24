@@ -8,6 +8,7 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.SystemClock;
 import android.text.TextPaint;
 
 import java.util.Random;
@@ -15,12 +16,13 @@ import java.util.Random;
 /**
  * Le décor des fêtes, entre le fond d'écran et le reste (accueil et écran de veille). Noël : la neige tombe et le
  * traîneau passe de temps en temps. Nouvel An : paillettes, feux d'artifice, compte à rebours de la dernière minute.
- * Léger : 30 images par seconde au plus, un nombre fixe de points, rien de créé pendant l'animation ; rien du tout
- * hors des fêtes. En animations réduites, seuls la guirlande du haut et le compte à rebours restent.
+ * Léger : 20 images par seconde au plus (chacune redessine tout l'écran : au-delà, ça saccade par-dessus une vidéo), peu
+ * de points, rien de créé pendant l'animation ; rien du tout hors des fêtes. En animations réduites, seuls la guirlande du haut
+ * et le compte à rebours restent.
  */
 final class VueFete extends VueAnimee {
-    private static final long IMAGE = 28;
-    private static final int FLOCONS = 48, ETINCELLES = 320, GERBE = 44;
+    private static final long IMAGE = 45;
+    private static final int FLOCONS = 20, ETINCELLES = 160, GERBE = 28;
     private static final float TRAINEAU_L = 560, TRAINEAU_H = 170, TRAINEAU_DUREE = 12, TRAINEAU_TOUTES_LES = 40;
     private static final int[] FEUX = {Habillage.OR, 0xFFFF6B81, 0xFF7FD1FF, 0xFFB79CFF, 0xFF8CF0B4, Color.WHITE};
 
@@ -39,6 +41,9 @@ final class VueFete extends VueAnimee {
     private final float[] fx = new float[FLOCONS], fy = new float[FLOCONS], ft = new float[FLOCONS],
             fp = new float[FLOCONS];
     private Bitmap flocon, traineau;
+    /** La guirlande du haut, redessinée seulement quand ses lumières changent. */
+    private Bitmap guirlande;
+    private long lumieres;
 
     /** Les étincelles : un anneau, la plus vieille laisse sa place. */
     private final float[] ex = new float[ETINCELLES], ey = new float[ETINCELLES], evx = new float[ETINCELLES],
@@ -72,6 +77,7 @@ final class VueFete extends VueAnimee {
         enMarche = f != Fete.AUCUNE;
         if (f != fete) {
             fete = f;
+            guirlande = null;
             temps = 0;
             attente = 0.5f;
             fuseeV = 0;
@@ -102,17 +108,6 @@ final class VueFete extends VueAnimee {
         lancer();
     }
 
-    /** Un peu de neige (ou d'étincelles) secouée quand le focus arrive sur la tuile r (à l'écran). */
-    void secouer(android.graphics.Rect tuile) {
-        if (!enMarche || reduites) return;
-        for (int i = 0; i < 12; i++) {
-            etincelle(tuile.left + tuile.width() * hasard.nextFloat(), tuile.top,
-                    Echelle.px(260) * (hasard.nextFloat() - 0.5f), -Echelle.px(120 + 200 * hasard.nextFloat()),
-                    0.5f + 0.4f * hasard.nextFloat(),
-                    fete == Fete.NOEL ? Color.WHITE : FEUX[hasard.nextInt(FEUX.length)]);
-        }
-    }
-
     @Override
     protected void onDraw(Canvas c) {
         if (fete == Fete.AUCUNE) return;
@@ -126,12 +121,24 @@ final class VueFete extends VueAnimee {
             else tirerFeux(c, dt, minuit <= 0 && minuit > -60_000);
             etincelles(c, dt);
         }
-        Habillage.guirlandeDuHaut(c, getWidth());
+        dessinerGuirlande(c);
         if (compte) compteARebours(c, minuit);
         removeCallbacks(suite);
         if (!enMarche || pause) return;
         if (!reduites) postDelayed(suite, IMAGE);
         else if (compte) postDelayed(suite, Math.floorMod(minuit, 1000L) + 1);
+    }
+
+    private void dessinerGuirlande(Canvas c) {
+        long maintenant = SystemClock.uptimeMillis() / Habillage.CLIGNOTE;
+        boolean neuve = guirlande == null || guirlande.getWidth() != getWidth();
+        if (neuve) guirlande = Bitmap.createBitmap(getWidth(), Echelle.ipx(44), Bitmap.Config.ARGB_8888);
+        if (neuve || maintenant != lumieres) {
+            lumieres = maintenant;
+            guirlande.eraseColor(Color.TRANSPARENT);
+            Habillage.guirlandeDuHaut(new Canvas(guirlande), getWidth());
+        }
+        c.drawBitmap(guirlande, 0, 0, null);
     }
 
     // ---------------------------------------------------------------- la neige, les paillettes
