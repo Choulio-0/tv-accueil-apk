@@ -13,7 +13,7 @@ Un écran d'accueil calme et sombre pour les TV Android (Android 9 ou plus réce
 Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français simple.
 
 - **Elle demande si TV Accueil sait faire quelque chose** (une intro, un fond vidéo…) : lis « Tout ce que la TV sait faire » avant de répondre. Si sa TV n'a pas ce qui y est écrit, sa version est trop ancienne : « Mettre à jour ».
-- **Elle veut changer l'accueil lui-même** : va à « Faire ta propre version », et lis `CLAUDE.md`.
+- **Elle veut changer l'accueil lui-même** : va à « Faire ta propre version », et lis `CLAUDE.md`. Demande-lui si elle a Claude Code (compte payant). Sinon, suis « Avec Claude gratuit ».
 - **Elle veut l'installer** : la suite est pour toi.
 
 **Avant l'étape 1, pose-lui ces questions, une à la fois, et attends chaque réponse :**
@@ -300,7 +300,7 @@ Tu peux changer l'accueil (couleurs, tailles, boutons, nouvelles fonctions) avec
 2. Ouvre [la page pour copier le projet](https://github.com/Choulio-0/tv-accueil-apk/fork) et appuie sur **Create fork**.
 3. Dans **ta copie** : **Settings** → **Secrets and variables** → **Actions** → **New repository secret**. Nom : `CLE_MOT_DE_PASSE`. Valeur : un mot de passe au hasard d'au moins 20 caractères, créé et gardé dans ton gestionnaire de mots de passe. Ne le donne à personne, même pas à Claude. Si tu le perds, il faudra désinstaller l'accueil pour mettre une nouvelle version.
 4. Onglet **Actions** : accepte d'activer les workflows, puis **Construire mon APK** → **Run workflow**. Attends la coche verte.
-5. Sur [claude.ai/code](https://claude.ai/code), connecte GitHub et choisis ta copie.
+5. Sur [claude.ai/code](https://claude.ai/code), connecte GitHub et choisis ta copie. Il faut un compte Claude payant ; sinon, saute cette ligne et lis [Avec Claude gratuit](#avec-claude-gratuit).
 
 ### Mettre ta version sur la TV (une seule fois)
 
@@ -327,6 +327,35 @@ Android refuse d'installer ta version par-dessus l'autre, car la signature n'est
 Dis à ton Claude : « Récupère les nouveautés de Choulio-0/tv-accueil-apk sans perdre mes changements. »
 
 Il lit d'abord [le journal des nouveautés](NOUVEAUTES.md), te dit ce qui a changé depuis ta version, puis te demande avant de le mettre.
+
+### Avec Claude gratuit
+
+Claude gratuit n'a pas Claude Code : il écrit le code, et c'est toi qui le colles sur GitHub. Ça va bien pour une couleur, une taille ou un texte. Une grosse fonction demande beaucoup de copier-coller, et tu peux atteindre la limite du gratuit.
+
+Fais d'abord « Préparer » (sans la ligne 5) et « Mettre ta version sur la TV ». Puis colle ça dans Claude :
+
+```text
+Je veux changer cet accueil TV : https://github.com/Choulio-0/tv-accueil-apk
+J'ai Claude gratuit, donc pas Claude Code, et pas d'ordinateur. J'ai déjà ma copie (« fork ») et je collerai le code moi-même sur le site GitHub.
+Lis « Avec Claude gratuit » dans le README, puis CLAUDE.md pour savoir quel fichier change quoi.
+Demande-moi seulement les fichiers utiles. Donne-moi juste les morceaux à remplacer, et dis-moi où. Une étape à la fois.
+Ce que je veux changer :
+```
+
+À chaque changement :
+
+1. Claude te dit quel fichier ouvrir. Ouvre-le dans **ta copie** sur GitHub, copie tout et colle-le dans Claude.
+2. Sur GitHub, appuie sur le **crayon**, remplace le morceau que Claude te donne, puis **Commit changes** (dans `main`).
+3. Regarde l'onglet **Actions**. Coche verte : sur la TV, **Mettre à jour l'accueil**. Croix rouge : rien n'est publié et ta TV garde sa version. Ouvre le build et donne le message d'erreur à Claude.
+
+S'il faut changer plusieurs fichiers, la croix peut rester rouge jusqu'au dernier. Pour revenir en arrière, ouvre le fichier, puis **History** : reprends l'ancien texte et remets-le avec le crayon.
+
+Pour moins user ta limite : un petit changement à la fois, et une nouvelle conversation à chaque fois.
+
+**Récupérer les nouveautés d'ici** : lis [le journal](NOUVEAUTES.md), puis, sur la page de ta copie, **Sync fork** → **Update branch**. C'est publié tout de suite.
+
+- Si GitHub parle d'un conflit, tes changements et les nouveautés touchent au même endroit. **N'accepte jamais « Discard commits » : ça efface tes changements.** Demande à Claude de t'aider à garder les deux, ou reste sur ta version.
+- Même sans conflit, regarde le résultat sur la TV : une nouveauté peut tomber au mauvais endroit si tu as changé l'écran. Dis à Claude ce que tu vois.
 
 ### Revenir à la version d'ici
 
