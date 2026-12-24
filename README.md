@@ -56,10 +56,16 @@ Il n'y a pas d'intro au départ : c'est à toi d'en ajouter une. Elle est la mê
 
 ### L'écran d'accueil
 
-- « Bonjour », « Bonsoir » ou « Bonne nuit » avec ton prénom, l'heure, la date et la météo (elle vient de l'appli Weather : ouvre-la une fois pour choisir ta ville).
+- « Bonjour », « Bonsoir » ou « Bonne nuit » avec ton prénom, l'heure, la date et la météo (voir « La météo » plus bas).
 - En haut à droite : le Wi-Fi, et, quand ils servent, le casque et l'accès à distance.
 - En bas, **le dock** avec tes applis. Il commence avec YouTube, Netflix, Prime Video, Crunchyroll, Disney+, The Chosen, Spotify et Nuvio (celles qui sont installées).
 - **Toutes les applis** : la dernière tuile du dock.
+
+### La météo
+
+- **Choisir ta ville** : page pour téléphone → « La ville de la météo ». Elle vaut pour toute la TV.
+- La température s'affiche alors à côté de l'heure, et le bouton **Météo** de la rangée du haut montre le temps maintenant et 6 jours de prévisions. Les données viennent d'[Open-Meteo](https://open-meteo.com), gratuit et sans compte. La TV lui envoie seulement la position de la ville.
+- **Sans ville choisie** : la température vient de l'appli Weather, si elle est installée (ouvre-la une fois pour y choisir ta ville), et l'accueil ne demande rien à Internet pour la météo.
 
 ### Changer le dock
 
@@ -91,14 +97,14 @@ L'accueil s'habille tout seul, partout (applis, rangée du haut, fenêtres, « Q
 |---|---|
 | Changer de profil | Ouvre « Qui regarde ? » |
 | Fond d'écran | Choisir parmi tes images et tes vidéos. Rester appuyé sur OK : supprimer |
-| Mes liens | Des liens enregistrés, à ouvrir sur la TV. Ils s'ajoutent avec l'appli Télécommande (voir plus bas), donc c'est vide sans elle |
+| Mes liens | Des liens enregistrés, à ouvrir sur la TV. Ils s'ajoutent depuis la page pour téléphone → « Mes liens » ; chaque profil a les siens |
 | Sources | Les entrées HDMI, avec ce qui est branché |
-| Météo | Ouvre Weather |
+| Météo | Le temps maintenant et 6 jours de prévisions |
 | Play Store | Ouvre le Play Store |
 | Paramètres | Stockage et mémoire libres, version d'Android, raccourcis vers les paramètres de la TV, Réglages de l'accueil |
 | Accès à distance | Dit si le débogage par le réseau est allumé, et l'adresse de la TV |
 | Casque | Par où sort le son ; connecter ou déconnecter un casque Bluetooth déjà jumelé |
-| Wi-Fi | Réseau, signal, adresse, vitesse ; changer de réseau |
+| Wi-Fi | Réseau, signal, adresse ; **Mesurer la vitesse** d'Internet (télécharge 10 Mo au plus) ; changer de réseau |
 
 Un bouton ne te sert pas ? Reste appuyé sur **OK** dessus : **Retirer de la rangée**. Pour le remettre, reste appuyé sur OK sur n'importe quel bouton : **Boutons retirés**, puis choisis-le. C'est le même choix pour tous les profils. Le bouton Paramètres ne se retire pas.
 
@@ -108,6 +114,7 @@ Photos, GIF et vidéos (en boucle, sans le son).
 
 - **En ajouter** : page pour téléphone → « Tes fonds d'écran » → **Ajouter des photos ou des vidéos**. Vidéo : 1080p et 300 Mo au plus.
 - **Changer** : touche un fond sur la page, ou bouton Fond d'écran sur la TV.
+- **Renommer** : sur la page pour téléphone.
 
 ### Les profils
 
@@ -142,7 +149,7 @@ Une barre à droite avec le chiffre, dans toutes les applis. Dans les Réglages 
 
 ### Ce qui n'est pas là
 
-L'auteur a aussi une appli « Télécommande » pour Android (télécommande, clavier, liens, recherche). Elle n'est pas publiée. Quelques écrans de la TV en parlent, mais tout ce qui est décrit ici marche sans elle, sauf « Mes liens » et « Appareils connectés ».
+L'auteur a aussi une appli « Télécommande » pour Android (télécommande, clavier, liens, recherche). Elle n'est pas publiée. Quelques écrans de la TV en parlent, mais tout ce qui est décrit ici marche sans elle, sauf « Appareils connectés ».
 
 ## Avant de commencer
 
@@ -244,7 +251,7 @@ pm enable --user 0 com.google.android.tvlauncher
 ## Étape 4 : finir sur la TV
 
 1. Appuie sur la touche **Accueil** : TV Accueil doit s'ouvrir.
-2. Ouvre **Weather** une fois et choisis ta ville, pour voir la météo.
+2. Choisis ta ville pour la météo : page pour téléphone (étape suivante) → « La ville de la météo ».
 3. Ton prénom, ta photo, tes fonds d'écran et l'intro du démarrage se règlent depuis le téléphone : flèche du haut → Paramètres → Réglages de l'accueil → **Régler depuis un téléphone**. La TV affiche une adresse à ouvrir dans Safari et un code.
 
 ## Étape 5 : enlever les trucs inutiles (si tu veux)

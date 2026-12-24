@@ -44,7 +44,7 @@ Si tu n'as pas accès à l'original : note le dernier commit de `main`, fais-lui
 ## Règles du projet
 
 - Léger : certaines TV ont moins de 1 Go de mémoire. Pas de flou, pas d'effets lourds, pas de bibliothèque.
-- L'accueil ne va sur Internet que pour « Mettre à jour l'accueil », quand on appuie dessus.
+- L'accueil ne va sur Internet que pour « Mettre à jour l'accueil » et « Mesurer la vitesse », quand on appuie dessus, et pour la météo (Open-Meteo), seulement si une ville est choisie.
 - Le serveur n'accepte que le réseau local, et toute demande porte une signature ou le code affiché sur la TV. Ne retire pas ces vérifications.
 - Animations : ressort sans rebond (≈ 0,3 s), qu'on peut interrompre, et rien en « animations réduites ».
 - Mesures en pixels pour un écran 1920×1080, converties par `Echelle.px()`.
@@ -57,13 +57,13 @@ Tout est dans `app/src/main/java/io/github/choulio0/tvaccueil/`.
 |---|---|
 | Écran d'accueil, place des éléments | `MainActivity`, `Echelle` |
 | Bonjour, heure, date | `Textes` |
-| Météo | `Meteo` (lit l'appli Weather) |
+| Météo | `Meteo` (Open-Meteo si une ville est choisie, sinon l'appli Weather), `Previsions` (lit la réponse), `PopupMeteo` |
 | Dock et ses trois affichages | `VueDock` ; applis par défaut : `Applis` |
 | Les fêtes (Noël, Nouvel An) | `Fete` (dates : `ANNEE`, textes, essai), `Habillage` (tuiles, fenêtres, rangée du haut, chapeaux, guirlandes), `VueFete` (décor) |
 | Menu en restant appuyé sur OK | `MenuAppli` |
 | Toutes les applis | `VueBibliotheque` |
 | Rangée du haut | `VueHaut`, `BoutonsHaut` (boutons retirés) |
-| Popups | `VuePopup`, `PopupListe` (base), puis `PopupWifi`, `PopupSources`, `PopupParametres`, `PopupCasque`, `PopupDistance`, `PopupFonds`, `PopupLiens` |
+| Popups | `VuePopup`, `PopupListe` (base), puis `PopupWifi` (`Vitesse` = la mesure), `PopupSources`, `PopupParametres`, `PopupCasque`, `PopupDistance`, `PopupFonds`, `PopupLiens` |
 | Réglages de l'accueil | `PopupReglages`, `Reglages` (valeurs par défaut) |
 | Fonds d'écran | `Fonds` (fichiers), `Fond` (affichage) |
 | Profils, « Qui regarde ? » | `Profils`, `VueQui` |
