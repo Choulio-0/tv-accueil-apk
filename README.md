@@ -149,7 +149,7 @@ Une barre à droite avec le chiffre, dans toutes les applis. Dans les Réglages 
 
 ### Ce qui n'est pas là
 
-L'auteur a aussi une appli « Télécommande » pour Android (télécommande, clavier, liens, recherche). Elle n'est pas publiée. Quelques écrans de la TV en parlent, mais tout ce qui est décrit ici marche sans elle.
+L'auteur a aussi une appli « Télécommande » pour Android (télécommande, clavier, liens, recherche). Elle n'est pas publiée. Quelques écrans de la TV en parlent, mais tout ce qui est décrit ici marche sans elle, sauf « Appareils connectés ».
 
 ## Avant de commencer
 
