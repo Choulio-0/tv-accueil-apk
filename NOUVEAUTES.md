@@ -7,6 +7,21 @@ Ce qui change à chaque version, la plus récente en haut. Le journal commence �
 
 Les numéros sont ceux des versions d'ici. Ta copie a les siens, qui n'ont rien à voir.
 
+## Prochaine version (Joyeuses Fêtes)
+
+**Nouveau**
+
+- **Le décor des fêtes est plus fluide** : la neige, le traîneau et les feux d'artifice avancent de façon régulière, et on passe plus vite d'une appli à l'autre. Rien ne change à l'écran, à part ça.
+
+**À faire après la mise à jour** : rien. Si ça saccade encore : Réglages de l'accueil → « Décorations des fêtes » → Jamais.
+
+**Pour ton Claude**
+
+- Fichiers changés : `VueFete`, `Habillage`, `MainActivity`, `VueVeille`, `outils/tests/app/Essais.java`.
+- `VueFete.Rythme` choisit l'attente entre deux images (30 par seconde, 20 si la TV ne suit pas).
+- `Habillage.poser` garde chaque morceau de l'habit en image : pour changer un dessin, changer `neige`, `guirlande`, `peindreSucre`, `etoile`, `bonnet` ou `cone`, pas `poser`.
+- Pendant les fêtes, l'heure (`colonne`) et la rangée du haut sont gardées en image, comme le dock : ce qui dépasse de leur vue est coupé.
+
 ## Version 111 (Joyeuses Fêtes) : 24/12/2026
 
 **Nouveau**
