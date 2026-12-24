@@ -13,7 +13,7 @@ Un écran d'accueil calme et sombre pour les TV Android (Android 9 ou plus réce
 Tu aides une personne qui n'y connaît peut-être rien. Parle-lui en français simple.
 
 - **Elle demande si TV Accueil sait faire quelque chose** (une intro, un fond vidéo…) : lis « Tout ce que la TV sait faire » avant de répondre. Si sa TV n'a pas ce qui y est écrit, sa version est trop ancienne : « Mettre à jour ».
-- **Elle veut changer l'accueil lui-même** : va à « Faire ta propre version », et lis `CLAUDE.md`. Demande-lui si elle a Claude Code (compte payant). Sinon, suis « Avec Claude gratuit ».
+- **Elle veut changer l'accueil lui-même** : va à « Faire ta propre version », et lis `CLAUDE.md`. Suis « Pour ton Claude : comment la guider » : d'abord les questions, puis une étape à la fois.
 - **Elle veut l'installer** : la suite est pour toi.
 
 **Avant l'étape 1, pose-lui ces questions, une à la fois, et attends chaque réponse :**
@@ -294,6 +294,36 @@ Tu peux changer l'accueil (couleurs, tailles, boutons, nouvelles fonctions) avec
 
 > **Pas encore essayé en entier.** Le code est celui de la vraie appli, mais la fabrication dans une copie n'a pas encore servi à quelqu'un. Si un build échoue, donne le message à ton Claude.
 
+**Le plus simple : laisse Claude te guider.** Gratuit ou payant, ça marche avec les deux. Colle ça dans Claude, il te pose ses questions et te donne une étape à la fois :
+
+```text
+Je veux faire ma propre version de cet accueil TV : https://github.com/Choulio-0/tv-accueil-apk
+Lis toute la page, surtout « Faire ta propre version ». Je n'y connais rien : pose-moi d'abord tes questions, une par une, puis guide-moi une étape à la fois.
+```
+
+### Pour ton Claude : comment la guider
+
+**D'abord ces questions, une à la fois. Attends chaque réponse :**
+
+1. Qu'est-ce que tu veux changer ? (Si elle ne sait pas, donne-lui deux ou trois idées : une couleur, une taille, un texte.)
+2. Quelle est ta TV, et TV Accueil est-il déjà dessus ?
+3. Tu as Claude gratuit ou payant ?
+4. Tu as un compte GitHub ? Quel est son nom ? (Jamais le mot de passe.)
+5. Tu fais ça sur un iPhone, un téléphone Android, une tablette ou un ordinateur ?
+
+**Ensuite :**
+
+- Regarde si « Tout ce que la TV sait faire » répond déjà à sa demande. Si oui, dis-le-lui : un réglage suffit, pas besoin de sa propre version.
+- Dis-lui en deux phrases ce qui l'attend. Si TV Accueil est déjà sur sa TV, préviens-la tout de suite qu'il faudra le désinstaller une fois. Sinon, installe directement sa version : saute la désinstallation, et fais les étapes 1 à 6 du guide avec le bloc de l'étape 3 modifié.
+- Donne une seule étape à la fois : où appuyer, et ce qu'elle doit voir. Attends sa réponse. Si elle est perdue, demande une capture d'écran (jamais celle du mot de passe).
+- Avec le nom de son compte, donne-lui des liens tout prêts, où tu remplaces `COMPTE` :
+  - ajouter le secret : `https://github.com/COMPTE/tv-accueil-apk/settings/secrets/actions/new`
+  - lancer et suivre le build : `https://github.com/COMPTE/tv-accueil-apk/actions/workflows/construire-apk.yml`
+  - modifier un fichier : `https://github.com/COMPTE/tv-accueil-apk/edit/main/` suivi du chemin du fichier
+- Remplace toi-même `TON-COMPTE` dans le bloc à coller sur la TV. Elle ne doit rien avoir à modifier.
+- Claude payant : la suite se passe dans Claude Code. Claude gratuit : suis « Avec Claude gratuit ».
+- Commence par un tout petit changement, pour vérifier que tout le chemin marche. Les grosses idées viennent après.
+
 ### Préparer (une seule fois)
 
 1. Crée un compte sur [GitHub](https://github.com/signup) si tu n'en as pas.
@@ -332,13 +362,12 @@ Il lit d'abord [le journal des nouveautés](NOUVEAUTES.md), te dit ce qui a chan
 
 Claude gratuit n'a pas Claude Code : il écrit le code, et c'est toi qui le colles sur GitHub. Ça va bien pour une couleur, une taille ou un texte. Une grosse fonction demande beaucoup de copier-coller, et tu peux atteindre la limite du gratuit.
 
-Fais d'abord « Préparer » (sans la ligne 5) et « Mettre ta version sur la TV ». Puis colle ça dans Claude :
+Fais d'abord « Préparer » (sans la ligne 5) et « Mettre ta version sur la TV ». Ensuite, pour chaque changement, ouvre une nouvelle conversation et colle ça, avec ton nom de compte et ton idée :
 
 ```text
-Je veux changer cet accueil TV : https://github.com/Choulio-0/tv-accueil-apk
-J'ai Claude gratuit, donc pas Claude Code, et pas d'ordinateur. J'ai déjà ma copie (« fork ») et je collerai le code moi-même sur le site GitHub.
-Lis « Avec Claude gratuit » dans le README, puis CLAUDE.md pour savoir quel fichier change quoi.
-Demande-moi seulement les fichiers utiles. Donne-moi juste les morceaux à remplacer, et dis-moi où. Une étape à la fois.
+Je veux changer mon accueil TV. Ma copie, déjà prête et installée : https://github.com/TON-COMPTE/tv-accueil-apk
+J'ai Claude gratuit : je colle le code moi-même sur le site GitHub. Lis « Avec Claude gratuit » dans le README, puis CLAUDE.md.
+Pose-moi tes questions si ce n'est pas clair, puis une étape à la fois. Demande-moi seulement les fichiers utiles, et donne-moi juste les morceaux à remplacer, en me disant où.
 Ce que je veux changer :
 ```
 
@@ -350,7 +379,7 @@ Ce que je veux changer :
 
 S'il faut changer plusieurs fichiers, la croix peut rester rouge jusqu'au dernier. Pour revenir en arrière, ouvre le fichier, puis **History** : reprends l'ancien texte et remets-le avec le crayon.
 
-Pour moins user ta limite : un petit changement à la fois, et une nouvelle conversation à chaque fois.
+Pour moins user ta limite : un petit changement à la fois.
 
 **Récupérer les nouveautés d'ici** : lis [le journal](NOUVEAUTES.md), puis, sur la page de ta copie, **Sync fork** → **Update branch**. C'est publié tout de suite.
 
