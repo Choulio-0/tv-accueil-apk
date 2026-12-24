@@ -202,6 +202,22 @@ public final class Essais {
         egal("  ·  2027 dans 1 min", Fete.attente(Fete.NOUVEL_AN, le(2026, 12, 31, 23, 59)));
         egal("", Fete.attente(Fete.NOUVEL_AN, le(2027, 1, 1, 0, 0)));
         egal("", Fete.attente(Fete.NOEL, le(2026, 12, 24, 12, 0)));
+
+        // Le décor : des images régulières à 60 et 50 Hz, et 20 par seconde quand la TV ne suit pas.
+        for (float ecran : new float[]{1000f / 60, 20}) {
+            for (long attente : new long[]{VueFete.Rythme.NORMALE, VueFete.Rythme.LENTE}) {
+                for (int dessin = 0; dessin < 9; dessin++) {
+                    egal(attente == VueFete.Rythme.NORMALE ? 2 : 3, (int) ((dessin + attente) / ecran) + 1);
+                }
+            }
+        }
+        VueFete.Rythme suit = new VueFete.Rythme(), peine = new VueFete.Rythme();
+        for (int i = 1; i < 400; i++) {
+            suit.image(i * 40L);
+            peine.image(i * 60L);
+        }
+        egal(VueFete.Rythme.NORMALE, suit.attente);
+        egal(VueFete.Rythme.LENTE, peine.attente);
     }
 
     // FETES }

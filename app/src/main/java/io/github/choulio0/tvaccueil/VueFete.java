@@ -10,21 +10,45 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.SystemClock;
 import android.text.TextPaint;
+import android.view.animation.AnimationUtils;
 
 import java.util.Random;
 
 /**
  * Le décor des fêtes, entre le fond d'écran et le reste (accueil et écran de veille). Noël : la neige tombe et le
  * traîneau passe de temps en temps. Nouvel An : paillettes, feux d'artifice, compte à rebours de la dernière minute.
- * Léger : 20 images par seconde au plus (chacune redessine tout l'écran : au-delà, ça saccade par-dessus une vidéo), peu
- * de points, rien de créé pendant l'animation ; rien du tout hors des fêtes. En animations réduites, seuls la guirlande du haut
- * et le compte à rebours restent.
+ * Léger, car chaque image redessine tout l'écran : 30 images par seconde, 20 si la TV ne suit pas ; peu de points, rien de
+ * créé pendant l'animation ; rien du tout hors des fêtes. En animations réduites, seuls la guirlande du haut et le compte
+ * à rebours restent.
  */
 final class VueFete extends VueAnimee {
-    private static final long IMAGE = 45;
     private static final int FLOCONS = 20, ETINCELLES = 160, GERBE = 28;
     private static final float TRAINEAU_L = 560, TRAINEAU_H = 170, TRAINEAU_DUREE = 12, TRAINEAU_TOUTES_LES = 40;
     private static final int[] FEUX = {Habillage.OR, 0xFFFF6B81, 0xFF7FD1FF, 0xFFB79CFF, 0xFF8CF0B4, Color.WHITE};
+
+    /** Quand dessiner l'image suivante, et de combien de temps le décor avance à chaque image. */
+    static final class Rythme {
+        /**
+         * L'attente (ms) avant l'image suivante. Choisie pour tomber entre deux rafraîchissements de l'écran (60 ou
+         * 50 Hz), jamais dessus : les images sont alors toutes espacées pareil (2 ou 3), sinon ça saccade.
+         */
+        static final long NORMALE = 24, LENTE = 40;
+        long attente = NORMALE;
+        private long derniere;
+        private int images;
+        private float moyenne = 1f / 30f;
+
+        /** Le temps (s) depuis l'image précédente. maintenant : l'heure de l'écran (ms), pas celle du dessin. */
+        float image(long maintenant) {
+            float dt = Math.min(0.1f, (maintenant - derniere) / 1000f);
+            derniere = maintenant;
+            // Les premières secondes ne comptent pas : l'accueil charge encore ses icônes.
+            if (++images > 90) moyenne += (dt - moyenne) * 0.03f;
+            // La TV ne suit pas : mieux vaut 20 images régulières.
+            if (moyenne > 0.045f) attente = LENTE;
+            return dt;
+        }
+    }
 
     private final Random hasard = new Random();
     private final Paint image = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -36,14 +60,14 @@ final class VueFete extends VueAnimee {
     private int fete = Fete.AUCUNE;
     private boolean reduites, enMarche, pause;
     private float temps;
+    private final Rythme rythme = new Rythme();
 
     /** La neige ou les paillettes : place (0 à 1 en largeur, px en hauteur), taille, phase du balancement. */
     private final float[] fx = new float[FLOCONS], fy = new float[FLOCONS], ft = new float[FLOCONS],
             fp = new float[FLOCONS];
     private Bitmap flocon, traineau;
-    /** La guirlande du haut, redessinée seulement quand ses lumières changent. */
-    private Bitmap guirlande;
-    private long lumieres;
+    /** La guirlande du haut : une image pour chaque moitié de ses lumières. */
+    private final Bitmap[] guirlandes = new Bitmap[2];
 
     /** Les étincelles : un anneau, la plus vieille laisse sa place. */
     private final float[] ex = new float[ETINCELLES], ey = new float[ETINCELLES], evx = new float[ETINCELLES],
@@ -66,6 +90,12 @@ final class VueFete extends VueAnimee {
         trait.setStrokeCap(Paint.Cap.ROUND);
     }
 
+    /** 20 images par seconde dès le départ, devant une vue longue à redessiner. */
+    VueFete lente() {
+        rythme.attente = Rythme.LENTE;
+        return this;
+    }
+
     /** Lance le décor de cette fête, ou l'enlève. Sans effet s'il tourne déjà. */
     void demarrer(int f, boolean animationsReduites) {
         if (enMarche && f == fete && animationsReduites == reduites) {
@@ -77,7 +107,7 @@ final class VueFete extends VueAnimee {
         enMarche = f != Fete.AUCUNE;
         if (f != fete) {
             fete = f;
-            guirlande = null;
+            guirlandes[0] = guirlandes[1] = null;
             temps = 0;
             attente = 0.5f;
             fuseeV = 0;
@@ -111,13 +141,13 @@ final class VueFete extends VueAnimee {
     @Override
     protected void onDraw(Canvas c) {
         if (fete == Fete.AUCUNE) return;
-        float dt = pas();
+        float dt = rythme.image(AnimationUtils.currentAnimationTimeMillis());
         long minuit = Fete.avantMinuit(System.currentTimeMillis());
         boolean compte = fete == Fete.NOUVEL_AN && minuit <= 60_000 && minuit > -Fete.BONNE_ANNEE;
         if (!reduites) {
             temps += dt;
             tomber(c, dt);
-            if (fete == Fete.NOEL) passerTraineau(c);
+            if (fete == Fete.NOEL) passerTraineau(c, dt);
             else tirerFeux(c, dt, minuit <= 0 && minuit > -60_000);
             etincelles(c, dt);
         }
@@ -125,21 +155,20 @@ final class VueFete extends VueAnimee {
         if (compte) compteARebours(c, minuit);
         removeCallbacks(suite);
         if (!enMarche || pause) return;
-        if (!reduites) postDelayed(suite, IMAGE);
+        if (!reduites) postDelayed(suite, rythme.attente);
         else if (compte) postDelayed(suite, Math.floorMod(minuit, 1000L) + 1);
     }
 
     private void dessinerGuirlande(Canvas c) {
-        long maintenant = SystemClock.uptimeMillis() / Habillage.CLIGNOTE;
-        boolean neuve = guirlande == null || guirlande.getWidth() != getWidth();
-        if (neuve) guirlande = Bitmap.createBitmap(getWidth(), Echelle.ipx(44), Bitmap.Config.ARGB_8888);
-        if (neuve || maintenant != lumieres) {
-            lumieres = maintenant;
-            guirlande.eraseColor(Color.TRANSPARENT);
-            Habillage.guirlandeDuHaut(new Canvas(guirlande), getWidth());
+        int i = (int) (SystemClock.uptimeMillis() / Habillage.CLIGNOTE % 2);
+        Bitmap b = guirlandes[i];
+        if (b == null || b.getWidth() != getWidth()) {
+            b = guirlandes[i] = Bitmap.createBitmap(getWidth(), Echelle.ipx(44), Bitmap.Config.ARGB_8888);
+            Habillage.guirlandeDuHaut(new Canvas(b), getWidth(), i);
         }
-        c.drawBitmap(guirlande, 0, 0, null);
+        c.drawBitmap(b, 0, 0, null);
     }
+
 
     // ---------------------------------------------------------------- la neige, les paillettes
 
@@ -194,7 +223,7 @@ final class VueFete extends VueAnimee {
     // ---------------------------------------------------------------- le traîneau
 
     /** Il traverse le milieu de l'écran, de gauche à droite, en laissant une traînée d'étincelles. */
-    private void passerTraineau(Canvas c) {
+    private void passerTraineau(Canvas c, float dt) {
         float t = ((temps + TRAINEAU_TOUTES_LES - 4) % TRAINEAU_TOUTES_LES) / TRAINEAU_DUREE;
         if (t > 1) return;
         float l = Echelle.px(TRAINEAU_L), h = Echelle.px(TRAINEAU_H);
@@ -206,7 +235,7 @@ final class VueFete extends VueAnimee {
         r.set(x, y, x + l, y + h);
         c.drawBitmap(traineau, null, r, image);
         c.restore();
-        etincelle(x + Echelle.px(20), y + h * (0.7f + 0.2f * hasard.nextFloat()),
+        if (hasard.nextFloat() < 20 * dt) etincelle(x + Echelle.px(20), y + h * (0.7f + 0.2f * hasard.nextFloat()),
                 -Echelle.px(30 + 60 * hasard.nextFloat()), Echelle.px(20 * hasard.nextFloat()),
                 0.8f + 0.7f * hasard.nextFloat(), hasard.nextBoolean() ? Habillage.OR : Color.WHITE);
     }
@@ -350,7 +379,7 @@ final class VueFete extends VueAnimee {
         fuseeV -= Echelle.px(bouquet ? 1500 : 760) * dt;
         fuseeY -= fuseeV * dt;
         if (fuseeV > Echelle.px(90)) {
-            etincelle(fuseeX, fuseeY, 0, Echelle.px(40), 0.35f, Habillage.OR);
+            if (hasard.nextFloat() < 20 * dt) etincelle(fuseeX, fuseeY, 0, Echelle.px(40), 0.35f, Habillage.OR);
             trait.setColor(Color.WHITE);
             trait.setStrokeWidth(Echelle.px(5));
             c.drawLine(fuseeX, fuseeY, fuseeX, fuseeY + Echelle.px(16), trait);

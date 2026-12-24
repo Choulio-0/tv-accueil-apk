@@ -116,6 +116,13 @@ final class VueVeille extends FrameLayout implements SurfaceHolder.Callback {
         LayoutParams lc = new LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.START);
         lc.leftMargin = Echelle.ipx(96);
         lc.bottomMargin = Echelle.ipx(54);
+        // FETES {
+        // Gardée en image pendant les fêtes (voir majTextes) : il faut y loger les ombres et le chapeau.
+        int bordure = Echelle.ipx(40);
+        colonne.setPadding(bordure, 2 * bordure, 2 * bordure, bordure);
+        lc.leftMargin -= bordure;
+        lc.bottomMargin -= bordure;
+        // FETES }
         colonne.setTranslationZ(10);
         addView(colonne, lc);
 
@@ -193,6 +200,8 @@ final class VueVeille extends FrameLayout implements SurfaceHolder.Callback {
         Habillage.fete = fete;
         decor.demarrer(fete, animationsReduites);
         heure.invalidate();
+        ((android.view.View) heure.getParent()).setLayerType(
+                fete == Fete.AUCUNE || animationsReduites ? LAYER_TYPE_NONE : LAYER_TYPE_HARDWARE, null);
         d += Fete.attente(fete, c.getTimeInMillis());
         // FETES }
         dessous.setText(temperature.isEmpty() ? d : d + "  ·  " + temperature);

@@ -1,5 +1,6 @@
 package io.github.choulio0.tvaccueil;
 
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.DashPathEffect;
@@ -7,11 +8,14 @@ import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.os.SystemClock;
+import android.util.SparseArray;
 
 /**
  * L'habit des fêtes. Les tuiles des applis, dessinées par-dessus l'icône : Noël : neige sur le dessus, guirlande en bas,
  * et pour celle en focus un bord en sucre d'orge et un bonnet. Nouvel An : bord doré, étoiles, et un chapeau de fête.
  * Le même habit va sur le reste de l'accueil : popups, rangée du haut, « Qui regarde ? », heure, barre de volume.
+ * Ce qui grandit avec le focus est dessiné une seule fois, puis posé comme une image : recalculer ces formes à chaque
+ * image de l'animation faisait saccader la navigation.
  */
 final class Habillage {
     /** La fête en cours (donnée par l'accueil, l'écran de veille et la barre de volume), Fete.AUCUNE le reste de l'année. */
@@ -28,7 +32,13 @@ final class Habillage {
     private static final Paint trait = Dessin.trait();
     private static final Path chemin = new Path();
     private static final RectF o = new RectF();
-    private static DashPathEffect rayures;
+    /** Les morceaux déjà dessinés (voir poser). */
+    private static final int GUIRLANDE = 0, NEIGE_POSEE = 1, SUCRE = 2, ETOILE = 3;
+    private static final SparseArray<Bitmap> images = new SparseArray<>();
+    private static final Paint image = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private static final RectF place = new RectF();
+    /** La taille à laquelle ils sont dessinés : une tuile en focus. */
+    private static final float MODELE = 240;
 
     private Habillage() {
     }
@@ -51,9 +61,10 @@ final class Habillage {
         int temps = (int) (SystemClock.uptimeMillis() / CLIGNOTE);
         graine &= 0xFFFF;
         if (fete == Fete.NOEL) {
-            if (t > 0.01f) sucreDorge(c, r, rayon, t);
-            guirlande(c, r, u, temps + graine);
-            neige(c, r, rayon, u, graine);
+            // 8 px sur une tuile ou une carte en focus.
+            if (t > 0.01f) sucreDorge(c, r, rayon, t, r.width() > 1.2f * r.height() ? 0.05f : 0.036f);
+            poser(c, r, rayon, u, GUIRLANDE, (temps + graine) % 2, 255);
+            poser(c, r, rayon, u, NEIGE_POSEE, graine % 4, 255);
         } else {
             bordDore(c, r, rayon, t);
             etoiles(c, r, u, temps + graine);
@@ -62,16 +73,58 @@ final class Habillage {
 
     // ---------------------------------------------------------------- Noël
 
-    private static void sucreDorge(Canvas c, RectF r, float rayon, float t) {
-        if (rayures == null) rayures = new DashPathEffect(new float[]{Echelle.px(20), Echelle.px(20)}, 0);
-        float e = Echelle.px(8) * t, d = e / 2f;
+    /** Le bord rayé, qui apparaît avec t. epaisseur : sa part de la tuile. */
+    private static void sucreDorge(Canvas c, RectF r, float rayon, float t, float epaisseur) {
+        poser(c, r, rayon, Math.min(r.width(), r.height()), SUCRE, Math.round(250 * epaisseur),
+                Math.round(255 * Math.min(1, t)));
+    }
+
+    private static void peindreSucre(Canvas c, RectF r, float rayon, float e) {
+        float d = e / 2f, raie = 0.09f * Math.min(r.width(), r.height());
         trait.setStrokeWidth(e);
         trait.setColor(Color.WHITE);
         c.drawRoundRect(r.left + d, r.top + d, r.right - d, r.bottom - d, rayon - d, rayon - d, trait);
         trait.setColor(ROUGE);
-        trait.setPathEffect(rayures);
+        trait.setPathEffect(new DashPathEffect(new float[]{raie, raie}, 0));
         c.drawRoundRect(r.left + d, r.top + d, r.right - d, r.bottom - d, rayon - d, rayon - d, trait);
         trait.setPathEffect(null);
+    }
+
+    /**
+     * Pose un morceau de l'habit sur la tuile r, comme une image. Il est dessiné la première fois, en grand (MODELE),
+     * pour chaque forme de tuile (proportions, coins) et chaque variante.
+     */
+    private static void poser(Canvas c, RectF r, float rayon, float u, int genre, int variante, int opacite) {
+        final float marge = 0.12f;
+        float l = r.width() / u, h = r.height() / u;
+        // Les coins au cinquantième près : ils changent un peu pendant que la tuile grandit.
+        int coins = genre == NEIGE_POSEE || genre == SUCRE ? Math.round(50 * rayon / u) : 0;
+        float haut = genre == GUIRLANDE ? h - 0.2f : -marge;
+        float bas = genre == NEIGE_POSEE ? 0.55f : h + marge;
+        int cle = (((fete * 8 + genre) * 64 + variante) * 64 + coins) * 256 + Math.min(255, Math.round(20 * l / h));
+        Bitmap b = images.get(cle);
+        if (b == null) {
+            float m = Echelle.px(MODELE);
+            b = Bitmap.createBitmap(Math.max(1, Math.round((l + 2 * marge) * m)), Math.max(1, Math.round((bas - haut) * m)),
+                    Bitmap.Config.ARGB_8888);
+            Canvas k = new Canvas(b);
+            k.translate(marge * m, -haut * m);
+            place.set(0, 0, l * m, h * m);
+            float coin = coins / 50f * m;
+            if (genre == GUIRLANDE) guirlande(k, place, m, variante);
+            else if (genre == NEIGE_POSEE) neige(k, place, coin, m, variante);
+            else if (genre == SUCRE) peindreSucre(k, place, coin, variante / 250f * m);
+            else if (genre == ETOILE) {
+                plein.setColor(COULEURS_AN[variante]);
+                etoile(k, m / 2f, m / 2f, m / 2f, plein);
+            }
+            // Pour rester net sur les petites tuiles.
+            b.setHasMipMap(true);
+            images.put(cle, b);
+        }
+        place.set(r.left - marge * u, r.top + haut * u, r.right + marge * u, r.top + bas * u);
+        image.setAlpha(opacite);
+        c.drawBitmap(b, null, place, image);
     }
 
     /** Un fil le long du bas de la tuile. */
@@ -103,8 +156,8 @@ final class Habillage {
     }
 
     /** La grande guirlande tout en haut de l'écran. */
-    static void guirlandeDuHaut(Canvas c, float largeur) {
-        int temps = (int) (SystemClock.uptimeMillis() / CLIGNOTE), boucles = 6;
+    static void guirlandeDuHaut(Canvas c, float largeur, int temps) {
+        int boucles = 6;
         for (int i = 0; i < boucles; i++) {
             fil(c, largeur * i / boucles, largeur * (i + 1) / boucles, -Echelle.px(2), Echelle.px(24), Echelle.px(6),
                     temps + i);
@@ -129,7 +182,7 @@ final class Habillage {
     /** Le bord de ce qui a le focus : sucre d'orge ou doré. */
     static void bord(Canvas c, RectF r, float rayon, float t) {
         if (fete == Fete.AUCUNE || t <= 0.01f) return;
-        if (fete == Fete.NOEL) sucreDorge(c, r, rayon, t);
+        if (fete == Fete.NOEL) sucreDorge(c, r, rayon, t, Echelle.px(8) / Math.min(r.width(), r.height()));
         else bordDore(c, r, rayon, t);
     }
 
@@ -185,8 +238,8 @@ final class Habillage {
             float taille = u * ((i + temps) % 3 == 0 ? 0.17f : 0.09f);
             float x = i == 0 ? r.right - 0.06f * u : i == 1 ? r.left + 0.08f * u : r.right - 0.16f * u;
             float y = i == 0 ? r.top + 0.08f * u : r.bottom - (i == 1 ? 0.1f : 0.02f) * u;
-            plein.setColor(COULEURS_AN[i]);
-            etoile(c, x, y, taille, plein);
+            o.set(x - taille, y - taille, x + taille, y + taille);
+            poser(c, o, 0, 2 * taille, ETOILE, i, 255);
         }
     }
 
@@ -217,8 +270,22 @@ final class Habillage {
         float k = 0.46f * u * t;
         // Le bout du bonnet retombe vers l'extérieur, pour ne pas cacher l'icône.
         c.scale(fete == Fete.NOEL ? -k : k, k);
-        if (fete == Fete.NOEL) bonnet(c);
-        else cone(c);
+        int cle = -fete;
+        Bitmap b = images.get(cle);
+        if (b == null) {
+            float m = Echelle.px(140);
+            b = Bitmap.createBitmap(Math.round(1.6f * m), Math.round(1.5f * m), Bitmap.Config.ARGB_8888);
+            Canvas dessin = new Canvas(b);
+            dessin.scale(m, m);
+            dessin.translate(0.6f, 1.3f);
+            if (fete == Fete.NOEL) bonnet(dessin);
+            else cone(dessin);
+            b.setHasMipMap(true);
+            images.put(cle, b);
+        }
+        place.set(-0.6f, -1.3f, 1, 0.2f);
+        image.setAlpha(255);
+        c.drawBitmap(b, null, place, image);
         c.restore();
     }
 

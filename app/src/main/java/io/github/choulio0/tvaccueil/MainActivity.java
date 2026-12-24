@@ -276,6 +276,13 @@ public final class MainActivity extends Activity {
         FrameLayout.LayoutParams lc = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
         lc.leftMargin = Echelle.ipx(MARGE_COTE);
         lc.topMargin = Echelle.ipx(MARGE_HAUT);
+        // FETES {
+        // Gardée en image pendant les fêtes (voir majHeure) : il faut y loger les ombres et le chapeau.
+        int bordure = Echelle.ipx(40);
+        colonne.setPadding(bordure, bordure, bordure, bordure);
+        lc.leftMargin -= bordure;
+        lc.topMargin -= bordure;
+        // FETES }
         racine.addView(colonne, lc);
 
         // En haut à droite : icônes d'état, et la rangée cachée qui s'ouvre à leur place.
@@ -316,7 +323,7 @@ public final class MainActivity extends Activity {
         });
         racine.addView(bibliotheque, new FrameLayout.LayoutParams(-1, -1));
         // FETES {
-        decorApplis = new VueFete(this, normal, semiGras);
+        decorApplis = new VueFete(this, normal, semiGras).lente();
         racine.addView(decorApplis, new FrameLayout.LayoutParams(-1, -1));
         // FETES }
 
@@ -804,8 +811,9 @@ public final class MainActivity extends Activity {
         boolean reduites = Reglages.animationsReduites(this);
         Habillage.fete = fete;
         decor.demarrer(fete, reduites);
-        // Le décor bouge tout le temps : le dock reste en image, au lieu d'être redessiné à chaque flocon.
-        dock.setLayerType(fete == Fete.AUCUNE || reduites ? View.LAYER_TYPE_NONE : View.LAYER_TYPE_HARDWARE, null);
+        // Le décor bouge tout le temps : le reste est gardé en image, au lieu d'être redessiné à chaque flocon.
+        int calque = fete == Fete.AUCUNE || reduites ? View.LAYER_TYPE_NONE : View.LAYER_TYPE_HARDWARE;
+        for (View v : new View[]{colonne, haut, dock}) v.setLayerType(calque, null);
         if (bibliotheque.estOuverte()) decorApplis.demarrer(fete, reduites);
         // Tout reprend son habit, et recommence à clignoter quand on revient sur l'accueil.
         for (View v : new View[]{heure, dock, haut, bibliotheque, qui, vueVolume}) v.invalidate();
