@@ -7,6 +7,20 @@ Ce qui change à chaque version, la plus récente en haut. Le journal commence �
 
 Les numéros sont ceux des versions d'ici. Ta copie a les siens, qui n'ont rien à voir.
 
+## Prochaine version (Joyeuses Fêtes)
+
+**Nouveau**
+
+- **La barre de volume garde son décor des fêtes partout**, même par-dessus YouTube ou Netflix : la neige à Noël, le bord doré et les étoiles au Nouvel An. Avant, c'était seulement sur l'accueil.
+
+**À faire après la mise à jour** : rien.
+
+**Pour ton Claude**
+
+- Fichiers changés : `VueVolume`, `Habillage`, `MainActivity`, `Dessin`, `PopupReglages`, `Reglages`, `TexteOmbre`, `VueAnimee`, `VueBibliotheque`, `VueDock`, `VueHaut`, `VuePopup`, `VueQui`, `VueVeille`, `outils/tests/app/Essais.java`.
+- `Habillage.surAccueil` n'existe plus : `VueVolume.montrer` lit la fête du jour elle-même.
+- Dans les autres fichiers, rien ne change à l'écran : ce qui sert aux fêtes est marqué `// FETES` (une ligne) ou `// FETES {` … `// FETES }` (un bloc), pour être retiré facilement en janvier. En cas de conflit, garde ces marques.
+
 ## Version 104 (Joyeuses Fêtes) : 24/12/2026
 
 **Nouveau**
