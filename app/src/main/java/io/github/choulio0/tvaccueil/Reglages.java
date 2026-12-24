@@ -13,7 +13,8 @@ import android.provider.Settings;
 final class Reglages {
     private static final String PREFS = "reglages", ANIMATIONS = "animations_reduites", QUI = "qui_allumage",
             DIAPORAMA = "diaporama", INTRO = "intro_demarrage", HAUT_RETIRES = "haut_retires", AFFICHAGE = "affichage",
-            GRANDES_ICONES = "grandes_icones", FETES = "fetes";
+            GRANDES_ICONES = "grandes_icones";
+    private static final String FETES = "fetes"; // FETES
     /** Les délais proposés avant l'écran de veille (minutes) et la durée de chaque fond dans le diaporama (s). */
     static final int[] VEILLE_MINUTES = {2, 5, 10, 15, 30, 60};
     static final int[] DIAPORAMA_SECONDES = {10, 20, 30, 60};
@@ -91,6 +92,7 @@ final class Reglages {
         prefs(c).edit().putBoolean(GRANDES_ICONES, oui).apply();
     }
 
+    // FETES {
     /** L'accueil s'habille pour Noël et le Nouvel An (voir Fete). */
     static boolean fetes(Context c) {
         return prefs(c).getBoolean(FETES, true);
@@ -100,6 +102,7 @@ final class Reglages {
         prefs(c).edit().putBoolean(FETES, oui).apply();
     }
 
+    // FETES }
     /** Combien de secondes chaque fond reste dans le diaporama de l'écran de veille. */
     static int diaporama(Context c) {
         return prefs(c).getInt(DIAPORAMA, DIAPORAMA_DEFAUT);

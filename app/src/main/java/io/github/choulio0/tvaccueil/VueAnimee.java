@@ -34,6 +34,7 @@ abstract class VueAnimee extends View {
         derniereImage = 0;
     }
 
+    // FETES {
     private final Runnable lumieres = this::invalidate;
 
     /** Pendant les fêtes, à la fin du dessin : redemande une image quand les lumières changent. */
@@ -42,6 +43,7 @@ abstract class VueAnimee extends View {
         if (Habillage.fete != Fete.AUCUNE && !reduites) postDelayed(lumieres, Habillage.CLIGNOTE);
     }
 
+    // FETES }
     void pulser() {
         // Repart de zéro : des appuis rapides ne l'enfoncent pas plus.
         presse.fixer(0);

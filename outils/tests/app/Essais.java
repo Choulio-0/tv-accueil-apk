@@ -140,6 +140,7 @@ public final class Essais {
         egal(attendu, Liens.normaliser(Uri.parse(origine)).toString());
     }
 
+    // FETES {
     private static long le(int annee, int mois, int jour, int heure, int minute) {
         return new java.util.GregorianCalendar(annee, mois - 1, jour, heure, minute).getTimeInMillis();
     }
@@ -167,10 +168,11 @@ public final class Essais {
         egal("", Fete.attente(Fete.NOEL, le(2026, 12, 24, 12, 0)));
     }
 
+    // FETES }
     public static void main(String[] args) throws Exception {
         rangeeDuHaut();
         horizon();
-        fetes();
+        fetes(); // FETES
         egal("Joyeuses Fêtes", Textes.nomDuTitre("Version 98 (Joyeuses Fêtes)"));
         egal("", Textes.nomDuTitre("Version 97"));
         File racine = Files.createTempDirectory("essais").toFile();

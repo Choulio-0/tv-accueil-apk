@@ -12,8 +12,8 @@ import android.view.KeyEvent;
 /**
  * « Réglages de l'accueil » : affichage des applis en bas et taille de leurs icônes (‹ ›), animations réduites
  * (oui/non), voir l'écran de veille et l'intro, ajuster la barre de volume et combien de temps elle
- * reste affichée (‹ ›), régler depuis un téléphone, appareils connectés, mettre à jour l'accueil, et, tant qu'il
- * reste une fête à venir, ses décorations (‹ ›).
+ * reste affichée (‹ ›), régler depuis un téléphone, appareils connectés, mettre à jour l'accueil.
+ * Et, tant qu'il reste une fête à venir, ses décorations (‹ ›). // FETES
  * Dessous, l'état de la barre de volume et de l'écran de veille de la TV (tous deux activés par tvac).
  */
 final class PopupReglages extends VuePopup {
@@ -23,9 +23,11 @@ final class PopupReglages extends VuePopup {
 
         void animationsChangees();
 
+        // FETES {
         /** Les décorations des fêtes : coupées, remises, ou montrées pour essayer. */
         void fetesChangees();
 
+        // FETES }
         void voirVeille();
 
         void voirIntro();
@@ -46,13 +48,18 @@ final class PopupReglages extends VuePopup {
     private final Paint fondLigne = Dessin.remplissage();
     private static final String[] NOMS = {"Affichage de l'accueil", "Taille des icônes", "Animations réduites",
             "Voir l'écran de veille", "Voir l'intro", "Ajuster la barre de volume", "La barre de volume reste",
-            "Régler depuis un téléphone", "Appareils connectés", "Mettre à jour l'accueil", "Décorations des fêtes"};
-    private static final int AFFICHAGE = 0, TAILLE = 1, DUREE = 6, FETES = 10;
-    /** Le nombre de lignes : la dernière disparaît une fois les fêtes passées. */
+            "Régler depuis un téléphone", "Appareils connectés", "Mettre à jour l'accueil",
+            "Décorations des fêtes", // FETES
+    };
+    private static final int AFFICHAGE = 0, TAILLE = 1, DUREE = 6;
+    private static final int FETES = 10; // FETES
+    /** Le nombre de lignes. */
     private int lignes = NOMS.length;
     private final Ressort[] focusR = {new Ressort(1, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f),
             new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f),
-            new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f)};
+            new Ressort(0, 0.001f), new Ressort(0, 0.001f), new Ressort(0, 0.001f),
+            new Ressort(0, 0.001f), // FETES
+    };
     private final RectF r = new RectF();
     private int focus;
     private Actions actions;
@@ -84,7 +91,8 @@ final class PopupReglages extends VuePopup {
         Maj.oublier();
         Maj.ecouteur = this::lancer;
         focus = 0;
-        lignes = Fete.finies(System.currentTimeMillis()) ? FETES : NOMS.length;
+        // La dernière ligne disparaît une fois les fêtes passées. // FETES
+        lignes = Fete.finies(System.currentTimeMillis()) ? FETES : NOMS.length; // FETES
         for (int i = 0; i < focusR.length; i++) focusR[i].fixer(i == 0 ? 1 : 0);
     }
 
@@ -122,7 +130,9 @@ final class PopupReglages extends VuePopup {
                 "‹  " + (Reglages.grandesIcones(getContext()) ? "Grandes" : "Normales") + "  ›",
                 texteAnimations(), "", "", "",
                 "‹  " + Reglages.texteDuree(Reglages.dureeVolume(getContext())) + "  ›", "", "",
-                Maj.texte(getContext()), "‹  " + texteFetes() + "  ›"};
+                Maj.texte(getContext()),
+                "‹  " + texteFetes() + "  ›", // FETES
+        };
         for (int i = 0; i < lignes; i++) {
             float f = Math.max(0, Math.min(1, focusR[i].valeur));
             r.set(x, y, droite, y + Echelle.px(LIGNE));
@@ -163,6 +173,7 @@ final class PopupReglages extends VuePopup {
         lancer();
     }
 
+    // FETES {
     private String texteFetes() {
         if (Fete.essai() != Fete.AUCUNE) return Fete.essai() == Fete.NOEL ? "Essai : Noël" : "Essai : Nouvel An";
         return Reglages.fetes(getContext()) ? "Automatiques" : "Jamais";
@@ -179,6 +190,7 @@ final class PopupReglages extends VuePopup {
         lancer();
     }
 
+    // FETES }
     @Override
     boolean touche(KeyEvent e) {
         int code = e.getKeyCode();
@@ -197,7 +209,7 @@ final class PopupReglages extends VuePopup {
         }
         if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT) {
             if (appui && focus == AFFICHAGE) changerAffichage(code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
-            if (appui && focus == FETES) changerFetes(code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1);
+            if (appui && focus == FETES) changerFetes(code == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1); // FETES
             if (appui && focus == TAILLE && e.getRepeatCount() == 0) changerTaille();
             // Durée de la barre : ‹ › par 50 ms (250 ms quand on garde la touche enfoncée).
             if (appui && focus == DUREE) {
@@ -216,8 +228,10 @@ final class PopupReglages extends VuePopup {
                     changerAffichage(1);
                 } else if (focus == TAILLE) {
                     changerTaille();
+                // FETES {
                 } else if (focus == FETES) {
                     changerFetes(1);
+                // FETES }
                 } else if (focus == 2) {
                     Reglages.setAnimationsReduites(getContext(), !Reglages.choixAnimationsReduites(getContext()));
                     actions.animationsChangees();

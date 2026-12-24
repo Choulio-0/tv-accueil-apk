@@ -14,10 +14,8 @@ import android.os.SystemClock;
  * Le même habit va sur le reste de l'accueil : popups, rangée du haut, « Qui regarde ? », heure, barre de volume.
  */
 final class Habillage {
-    /** La fête en cours (donnée par l'accueil), Fete.AUCUNE le reste de l'année. */
+    /** La fête en cours (donnée par l'accueil, l'écran de veille et la barre de volume), Fete.AUCUNE le reste de l'année. */
     static int fete = Fete.AUCUNE;
-    /** L'accueil est à l'écran : la barre de volume ne s'habille pas par-dessus les autres applis. */
-    static boolean surAccueil;
     /** Les lumières changent à ce rythme (ms) : lent, pour ne pas redessiner sans arrêt. */
     static final long CLIGNOTE = 700;
 

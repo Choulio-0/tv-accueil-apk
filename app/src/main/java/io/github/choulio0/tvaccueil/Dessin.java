@@ -89,7 +89,7 @@ final class Dessin {
         bord.setColor(Color.argb(Math.round(mix(0.14f, 1f, t) * 255), 255, 255, 255));
         float d = epaisseur / 2f;
         c.drawRoundRect(r.left + d, r.top + d, r.right - d, r.bottom - d, rayon - d, rayon - d, bord);
-        Habillage.tuile(c, r, rayon, t, a.nom.hashCode());
+        Habillage.tuile(c, r, rayon, t, a.nom.hashCode()); // FETES
     }
 
     /** L'icône « Toutes les applis » : une grille de 3×3 petits carrés arrondis. */
@@ -98,17 +98,20 @@ final class Dessin {
         float ecart = r.width() * 0.065f;
         float total = cote * 3 + ecart * 2;
         float x0 = r.centerX() - total / 2f, y0 = r.centerY() - total / 2f;
+        float ray = cote * 0.3f;
+        // FETES {
         boolean fete = Habillage.fete != Fete.AUCUNE;
-        float ray = cote * (fete ? 0.5f : 0.3f);
+        if (fete) ray = cote * 0.5f;
         int blanc = p.getColor();
+        // FETES }
         for (int l = 0; l < 3; l++) {
             for (int k = 0; k < 3; k++) {
                 float x = x0 + k * (cote + ecart), y = y0 + l * (cote + ecart);
-                if (fete) p.setColor(Habillage.carre(l * 3 + k));
+                if (fete) p.setColor(Habillage.carre(l * 3 + k)); // FETES
                 c.drawRoundRect(x, y, x + cote, y + cote, ray, ray, p);
             }
         }
-        p.setColor(blanc);
+        p.setColor(blanc); // FETES
     }
 
     static Paint remplissage() {

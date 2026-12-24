@@ -39,7 +39,7 @@ final class VueVeille extends FrameLayout implements SurfaceHolder.Callback {
     private final TexteOmbre heure;
     private final TextView dessous;
     private final Meteo meteo;
-    private final VueFete decor;
+    private final VueFete decor; // FETES
     private String temperature = "";
 
     private final List<File> liste = new ArrayList<>();
@@ -91,16 +91,18 @@ final class VueVeille extends FrameLayout implements SurfaceHolder.Callback {
 
         Typeface normal = police(c, R.font.inter_regular, Typeface.DEFAULT);
         Typeface semiGras = police(c, R.font.inter_semibold, Typeface.DEFAULT_BOLD);
+        // FETES {
         decor = new VueFete(c, normal, semiGras);
         // Devant les images (1 et 2), derrière l'heure (10).
         decor.setTranslationZ(5);
         addView(decor, new LayoutParams(-1, -1));
+        // FETES }
         LinearLayout colonne = new LinearLayout(c);
         colonne.setOrientation(LinearLayout.VERTICAL);
         colonne.setClipChildren(false);
         colonne.setClipToPadding(false);
         heure = new TexteOmbre(c, semiGras, 280);
-        heure.coiffe = true;
+        heure.coiffe = true; // FETES
         heure.setLetterSpacing(-0.03f);
         heure.setFontFeatureSettings("tnum");
         // Largeur « selon le texte » : sinon l'heure prend la largeur de la ligne du dessous et se coupe.
@@ -166,7 +168,7 @@ final class VueVeille extends FrameLayout implements SurfaceHolder.Callback {
         if (!enMarche) return;
         enMarche = false;
         generation++;
-        decor.arreterDecor();
+        decor.arreterDecor(); // FETES
         principal.removeCallbacks(suivant);
         try {
             getContext().unregisterReceiver(horloge);
@@ -185,11 +187,14 @@ final class VueVeille extends FrameLayout implements SurfaceHolder.Callback {
     private void majTextes() {
         Calendar c = Calendar.getInstance();
         heure.setText(Textes.heure(c));
+        String d = Textes.date(c);
+        // FETES {
         int fete = Fete.active(getContext());
         Habillage.fete = fete;
         decor.demarrer(fete, animationsReduites);
         heure.invalidate();
-        String d = Textes.date(c) + Fete.attente(fete, c.getTimeInMillis());
+        d += Fete.attente(fete, c.getTimeInMillis());
+        // FETES }
         dessous.setText(temperature.isEmpty() ? d : d + "  ·  " + temperature);
     }
 

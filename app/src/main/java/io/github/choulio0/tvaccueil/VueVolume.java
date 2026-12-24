@@ -84,6 +84,10 @@ final class VueVolume extends VueAnimee implements Volume.Affichage {
         boolean dejaLa = visible && apparition.valeur > 0.5f;
         this.pourcent = Math.max(0, Math.min(100, pourcent));
         this.muet = muet;
+        // FETES {
+        // Par-dessus une autre appli, l'accueil n'est pas là pour suivre la date.
+        Habillage.fete = Fete.active(getContext());
+        // FETES }
         if (dejaLa) niveau.cible = this.pourcent / 100f;
         else niveau.fixer(this.pourcent / 100f);
         visible = true;
@@ -145,10 +149,10 @@ final class VueVolume extends VueAnimee implements Volume.Affichage {
             c.drawRoundRect(r.left, r.bottom - hauteurRemplie, r.right, r.bottom, rayon, rayon, remplissage);
             c.restoreToCount(sauve);
         }
-        if (Habillage.surAccueil) {
-            r.set(x, haut, x + l, haut + h);
-            Habillage.panneau(c, r, l / 2f, t, false);
-        }
+        // FETES {
+        r.set(x, haut, x + l, haut + h);
+        Habillage.panneau(c, r, l / 2f, t, false);
+        // FETES }
 
         if (bouge) postInvalidateOnAnimation();
         else arreter();

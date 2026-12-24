@@ -46,7 +46,7 @@ final class VueQui extends VueAnimee {
     private final Paint bord = Dessin.trait();
     private final Paint ombre = Dessin.remplissage();
     private final Paint voile = Dessin.remplissage();
-    private final android.graphics.RectF habit = new android.graphics.RectF();
+    private final android.graphics.RectF habit = new android.graphics.RectF(); // FETES
 
     VueQui(Context c, Typeface normal, Typeface semiGras) {
         super(c);
@@ -207,11 +207,13 @@ final class VueQui extends VueAnimee {
         bord.setStrokeWidth(ep);
         bord.setColor(Color.argb(Math.round(a * Dessin.mix(0.18f, 1f, f)), 255, 255, 255));
         c.drawCircle(cx, cy, rayon - ep / 2f, bord);
+        // FETES {
         habit.set(cx - rayon, cy - rayon, cx + rayon, cy + rayon);
         Habillage.bord(c, habit, rayon, f * a / 255f);
         // Un peu rentré, pour que le chapeau touche le rond.
         habit.inset(0.12f * d, 0.12f * d);
         Habillage.coiffer(c, habit, f * a / 255f);
+        // FETES }
 
         // Le prénom : 40 px semi-gras en focus, 32 px gris clair sinon.
         TextPaint n = f > 0.5f ? nomGras : nomNormal;
